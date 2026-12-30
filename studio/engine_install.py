@@ -252,9 +252,9 @@ def put(z, f, digest, man, files, verified, overwrite):
         try: pending = present(engine_recovery.journal_path())
         except OSError: pending = True
         if pending:
-            raise Refused(config.L("Uma instalação anterior foi interrompida. Feche e abra o Video Studio para recuperar.",
-                                   "An earlier install was interrupted. Close and reopen Video Studio to recover it.",
-                                   "Una instalación anterior se interrumpió. Cierra y vuelve a abrir Video Studio para recuperarla."), 409)
+            raise Refused(config.L("Uma instalação anterior foi interrompida. Feche e abra o Tsukuyomi para recuperar.",
+                                   "An earlier install was interrupted. Close and reopen Tsukuyomi to recover it.",
+                                   "Una instalación anterior se interrumpió. Cierra y vuelve a abrir Tsukuyomi para recuperarla."), 409)
         try: user = config.read_user_channels()
         except (OSError, ValueError): raise Refused("Não consegui ler channels.json.", 500) from None
         old = next((c for c in user if isinstance(c, dict) and c.get("id") == cid), None)

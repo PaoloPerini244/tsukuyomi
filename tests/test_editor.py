@@ -45,12 +45,6 @@ with tempfile.TemporaryDirectory() as d:
     assert L["beats"][1] == {"n": 2, "text": "A coin, a crown.", "t0": 1.2, "t1": 3.5}
     assert L["words"][3] == {"w": "A", "t0": 1.2, "t1": 1.4, "beat": 2}
 
-try: from my_channels import TEST_EP; RCH, RSLUG = TEST_EP  # the author's real episode, when on this PC
-except ImportError: RCH, RSLUG = "none", "none"
-real = os.path.join(_path.ROOT, "videos", RCH, RSLUG, "video")
-if os.path.isdir(real):
-    assert isinstance(editor.rc_lanes(real)["sfx"][0]["t"], float)
-
 
 # ---- Task 2: timeline
 def try_(name, at): return {"name": name, "path": "/x/" + name, "url": "/file?p=/x/" + name, "at": at, "size": 1}
@@ -105,9 +99,6 @@ def get(path):
 
 
 editor.probe = PROBE
-if os.path.isdir(real):
-    code, tl = get(f"/api/timeline?ch={RCH}&slug={RSLUG}")
-    assert code == 200 and tl["lanes"]["shots"] and tl["lanes"]["beats"] and tl["lanes"]["sfx"], code
 assert get("/api/timeline?ch=demo3d&slug=__nope__")[0] == 404
 
 # ---- Task 3: waveform peaks
@@ -158,9 +149,6 @@ def post(path, body):
     except urllib.error.HTTPError as e: return e.code, None
     finally: srv.shutdown()
 
-
-if os.path.isdir(real):
-    assert post("/api/note_frame", {"ch": RCH, "slug": RSLUG, "id": "x", "video": "C:/Windows/win.ini", "frame": 1})[0] == 403
 
 # ---- Task 5: the message to Claude
 LN = {"shots": [{"id": "S4", "set": "A", "beat": 5, "t0": 10.0, "t1": 14.0}], "beats": [{"n": 5, "text": "", "t0": 11.0, "t1": 15.0}],
@@ -286,8 +274,6 @@ with tempfile.TemporaryDirectory() as d:
     msg = editor.compose([n], LN, {"S4_market.png": png})
     assert f"[quadro solto S4_market.png] mão torta (quadro: {png}) Imagem: {imgs[0]}" in msg and "S4 set" not in msg
 
-if os.path.isdir(os.path.join(_path.ROOT, "videos", RCH, RSLUG)):
-    assert post("/api/note_delete", {"ch": RCH, "slug": RSLUG, "id": "nope"})[0] == 404
 
 # lanes from an engine with no "set" on shots and no "n" on beats (an infographic engine) still compose a message
 _L = {"shots": [{"id": "c0b01", "type": "TAGS", "t0": 0, "t1": 9}], "beats": [{"id": "c0b01", "t0": 0, "t1": 9, "text": "x"}], "words": [{"w": "In", "t0": 0.3, "t1": 0.4}]}

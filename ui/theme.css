@@ -1,0 +1,78 @@
+/* Estética Doctainer (estilo Notion y Linear) sobre la interfaz heredada: superficies lisas, barra lateral gris, bordes
+   suaves y modo día y noche. Va última: pisa los tokens de style.css y workspace.css. tests/test_theme.py mide el contraste. */
+:root[data-theme="light"] {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f7f7f5;
+  --surface-3: #efefed;
+  --surface-4: #e3e3e0;
+  --border: #ebebea;
+  --border-strong: #dcdcd9;
+  --border-hover: #c9c9c5;
+  --text: #37352f;
+  --text-dim: #6b6a66;
+  --text-faint: #6b6a66;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #ffffff;
+  --info: #1d5fa8;
+  --ok: #15703a;
+  --warn: #855400;
+  --danger: #cf1322;
+  --deep: #f1f1ef;
+  --shadow: 0 8px 28px rgba(15, 15, 15, .14);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #202020;
+  --surface: #191919;
+  --surface-2: #202020;
+  --surface-3: #2c2c2c;
+  --surface-4: #373737;
+  --border: #2f2f2f;
+  --border-strong: #3d3d3d;
+  --border-hover: #505050;
+  --text: #e6e6e4;
+  --text-dim: #a3a3a3;
+  --text-faint: #a3a3a3;
+  --accent: #a5b4fc;
+  --accent-hover: #c7d2fe;
+  --accent-text: #191919;
+  --info: #7ab8ee;
+  --ok: #5cc894;
+  --warn: #f2c14e;
+  --danger: #ff7875;
+  --deep: #141414;
+  --shadow: 0 8px 28px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+:root {
+  --hl: none;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r-md: 8px; --r-lg: 10px;
+}
+
+/* armazón: barra lateral gris pegada a la página, encabezado de 48 px */
+body { gap: 0; padding: 0; }
+#main { border: 0; border-left: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+.head { height: 48px; }
+#side .side-item[aria-current=true] { box-shadow: none; }
+#side .brand { padding-top: 12px; }
+#side .side-foot { padding-bottom: 8px; }
+.side-foot { grid-template-columns: minmax(0, 1fr) auto auto; }
+#theme-btn { order: 2; display: inline-grid; place-items: center; color: var(--text-dim); }
+#lang-pick { order: 3; }
+#theme-btn:hover { color: var(--text); }
+:root[data-theme="light"] #theme-btn .th-sun, :root[data-theme="dark"] #theme-btn .th-moon { display: none; }
+
+/* botones lisos */
+button.primary:not(:disabled) { box-shadow: none; }
+.pop, dialog:is(#convs, #newch, #ytd, #jump, #sm-dlg, #chset, #starter-preview, .ask) { background: var(--surface); box-shadow: var(--shadow); }
+
+/* textos sobre un color fijo o sobre un estado: la base los pensó solo para fondo oscuro */
+.badge.wait { color: var(--warn); }
+@media (max-width: 1180px) { .badge.wait { color: var(--surface); } }
+.pop.menu .menu-item[data-armed], .dl-btn { color: var(--surface); }
+.vt, .st-new { color: #ffffff; }
+:where(.ed-play, .sm-play):hover:not(:disabled), .ed-play:hover { background: var(--text); }
+.ed-filter [aria-pressed="true"] .n { color: var(--text); }

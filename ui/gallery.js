@@ -78,13 +78,10 @@
   paint();
 })();
 
-// The example videos (Starter 3D's, or the one a channel pack brings): local files, loaded only when the user asks for them.
+// The example videos (the one a channel pack brings): local files, loaded only when the user asks for them.
 // Watching needs no login and creates nothing.
-// The store's copies of these packs carry a smaller example video (720p), to fit the free hosting; market.js says so too.
-const REDUCED_EXAMPLES = ['vs-explained3d-video', 'vs-tooncomedy-video', 'vs-whyitworks-video'];
 (() => {
   const box = $('#starter-preview'), video = $('#starter-video'), err = $('#starter-err');
-  const starterSrc = video.getAttribute('src');
   function watch(src, title, note) {
     if (video.getAttribute('src') !== src) video.src = src;  // preload="none": no request before play()
     $('#starter-title').textContent = title;
@@ -93,7 +90,6 @@ const REDUCED_EXAMPLES = ['vs-explained3d-video', 'vs-tooncomedy-video', 'vs-why
     box.showModal();
     video.play().catch(() => {});  // autoplay refused: the controls are there; a missing file reports below
   }
-  $('#wel-preview').onclick = () => watch(starterSrc, I18N.t('Exemplo do Starter 3D'), 'Narração e legendas em inglês. Assistir não usa sua conta nem cria nada.');
 
   // the current channel's own example, above its episodes; painted from DATA on each state and each channel switch
   const card = $('#engine-preview'), own = () => DATA.channels?.find(c => c.id === cur && c.preview);
@@ -119,11 +115,6 @@ const REDUCED_EXAMPLES = ['vs-explained3d-video', 'vs-tooncomedy-video', 'vs-why
   window.paintPreview();
   $('#starter-close').onclick = () => box.close();
   box.addEventListener('close', () => { video.pause(); video.load(); });  // load() drops the download and goes back to the start
-  video.addEventListener('loadedmetadata', () => {  // the original packs bring the same example in 1080p: no notice there
-    const ch = own();
-    if (video.getAttribute('src') !== ch?.preview.url || !REDUCED_EXAMPLES.includes(ch.skill) || video.videoWidth >= 1080) return;
-    box.querySelector('.dlg-note').textContent = I18N.t('Este exemplo foi reduzido para 720p, para o download ficar menor. Os vídeos que você criar não mudam.');
-  });
   video.addEventListener('play', () => { if (!box.open) video.pause(); });  // a keyboard media key must not resume it out of sight
   video.addEventListener('error', () => { if (box.open) err.textContent = I18N.t('Não deu para abrir o vídeo de exemplo.'); });
 })();

@@ -302,7 +302,7 @@ def posted_at(yt):
 
 def an_auto_tick():
     """Only the first analysis of a posted video runs by itself, 48 h after it went up (until day 5, so old videos are
-    left alone); later ones only from the button (user 2026-11-25). When Claude has written it, ntfy tells the phone."""
+    left alone); later ones only from the button (user 2026-11-25)."""
     on = youtube.state()["channels"]
     for c in config.CHANNELS:
         if c["id"] not in on: continue
@@ -312,9 +312,6 @@ def an_auto_tick():
             if a:
                 cur = an_current(c, vid)[0]
                 if not a.get("told") and cur and os.path.getmtime(cur) > a.get("asked", 0):
-                    if config.REMOTE and config.REMOTE.get("ntfy"):
-                        config.ntfy(config.REMOTE["ntfy"], config.L(f"Análise de 48 h pronta: {sl}. ", f"48 h analysis ready: {sl}. ", f"Análisis de 48 h listo: {sl}. ")
-                             + an_head(an_current(c, vid)[1])["title"], "default")
                     episodes.ep_update(c, sl, lambda e: e["auto_an"].update(told=time.time()))
                 continue
             t0 = posted_at(yt)

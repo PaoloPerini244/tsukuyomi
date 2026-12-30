@@ -37,7 +37,6 @@ for b in (b1, b2): config.CH[b["id"]]["skill"] = b["skill"] = "brand-video"
 for b in (b1, b2): next(x for x in config.CHANNELS if x["id"] == b["id"])["skill"] = "brand-video"
 os.makedirs(os.path.join(config.SKILLS, "brand-video"), exist_ok=True)
 assert channels.delete_channel(b1["id"]) is None and os.path.isdir(os.path.join(config.SKILLS, "brand-video"))
-if config.my_channels: assert channels.delete_channel(config.my_channels.CHANNELS[0]["id"])[1] == 400  # built-in channels (my_channels.py) stay
 # "Excluir episódio": its folder and its deliveries go to the Recycle Bin; the engine, other episodes and a working one stay
 config.ENTREGAS, episodes.LAYOUT = os.path.join(t, "deliveries"), os.path.join(t, "layout.json")
 qt = config.CH["quick_tales"]

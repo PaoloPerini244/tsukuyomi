@@ -1,7 +1,7 @@
-"""Simple mode's HTTP paths: brands, their videos, export, store, library, phone share, providers and the /media/ files
+"""Simple mode's HTTP paths: brands, their videos, export, store, library, providers and the /media/ files
 of a brand video. They go in routes' GET / POST tables; routes.py imports this module last, after the tables exist."""
 import config, episodes, sessions
-import brands, brandscan, project, render, strips, skills_store, library, share, providers, connectors, ai_accounts
+import brands, brandscan, project, render, strips, skills_store, library, providers, connectors, ai_accounts
 import hmac, ipaddress, os, sys, threading
 from urllib.parse import parse_qs, quote
 from routes import GET, POST, route, brand_of, new_ai, keep_ai
@@ -209,21 +209,6 @@ def post_export_seen(h, body, c):  # the owner closed the card of an ended expor
     ev = EXPORT.get(key := f"{c['id']}:{body.get('slug')}")
     if ev and ev["stage"] in ("done", "error"): EXPORT.pop(key); brands._write(_exports(), EXPORT)
     return {"ok": True}
-
-
-@route(POST, "/api/share")
-def post_share(h, body, c):
-    d = brand_of(c) and brands.video_dir(c, body.get("slug"))
-    if not d: return {"error": "Vídeo não encontrado."}, 404
-    path = os.path.realpath(os.path.join(d, "out", os.path.basename(str(body.get("name", "")))))
-    if not path.endswith(".mp4") or not os.path.isfile(path): return {"error": "Exporte o vídeo antes."}, 400
-    try: return share.start(path)
-    except (OSError, ValueError) as e: return {"error": str(e)}, 400
-
-
-@route(POST, "/api/share_stop")
-def post_share_stop(h, body, c):
-    share.stop(); return {"ok": True}
 
 
 @route(GET, "/api/store")

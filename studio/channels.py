@@ -98,7 +98,7 @@ def new_channel(name, refs, prompt):
         os.makedirs(st)
         with open(os.path.join(st, "refs.txt"), "w", encoding="utf-8") as f: f.write("".join(l + "\n" for l in lines))
         with open(os.path.join(st, "brief.md"), "w", encoding="utf-8") as f:
-            f.write(f"# {name}\n\nCanal criado no Video Studio em {c['created']}. Skill a criar: {c['skill']}.\n\n"
+            f.write(f"# {name}\n\nCanal criado no Tsukuyomi em {c['created']}. Skill a criar: {c['skill']}.\n\n"
                     f"## Prompt (o estilo em palavras)\n\n{prompt or '(sem prompt: só referências)'}\n\n## Referências\n\n"
                     + ("".join(f"- {l}\n" for l in lines) or "(nenhuma: crie o estilo a partir do prompt)\n"))
         with open(config.CHJSON, "w", encoding="utf-8") as f: json.dump([*user, c], f, ensure_ascii=False, indent=1)
@@ -135,7 +135,7 @@ def delete_episode(cid, slug):
     if episodes.status(c, slug, hit).get("render"): return "Este episódio está renderizando agora. Espere acabar para excluir.", 409
     real = os.path.realpath
     inside = lambda d, root: real(d).startswith(real(root) + os.sep)
-    dirs = [os.path.join(config.ENTREGAS, c["name"], slug)] + (config.my_channels.ep_dirs(c, slug, hit) if c.get("layout") != "generic" else [hit])
+    dirs = [os.path.join(config.ENTREGAS, c["name"], slug), hit]
     dirs = [d for d in dict.fromkeys(dirs) if os.path.isdir(d)]
     for d in dirs:  # only the episode's own folders: never the channel's root, an engine (_...), or anything above them
         if os.path.islink(d) or os.path.isjunction(d): return f"A pasta {d} é um atalho para outro disco. Apague à mão.", 409
@@ -164,7 +164,7 @@ def delete_episode(cid, slug):
 
 def delete_channel(cid):
     """"Excluir estilo": a channel made in the app (channels.json) leaves the app; its videos/<id> folder and its skill go
-    to the Recycle Bin. The built-in channels (my_channels.py) are refused. Returns None or (error, http status)."""
+    to the Recycle Bin. Returns None or (error, http status)."""
     with sessions.CONVS:
         try: user = config.read_user_channels()
         except (OSError, ValueError): return "Não consegui ler channels.json.", 500
@@ -251,7 +251,7 @@ def portability(c, files):
     return warn, keys
 
 
-CMDS = ("frame", "stills", "test", "final")  # what an engine.json "commands" block may name
+CMDS = ("frame", "voice", "stills", "test", "final", "deliver")  # what an engine.json "commands" block may name
 
 
 def commands_of(m):
@@ -281,7 +281,7 @@ def needs_of(c):
     return {k: [x for x in (n.get(k) if isinstance(n.get(k), list) else []) if isinstance(x, str) and x][:20] for k in ("programs", "env")}
 
 
-# How Configuração helps with a program a channel needs: the winget package that installs it, the official download page,
+# How Configuração helps with a program a channel needs: the package that installs it, the official download page,
 # and the folders a normal install puts it in when it does not go on PATH (Blender, for one, never does).
 PROGRAMS = {
     "msedge": {"url": "https://www.microsoft.com/edge/download",

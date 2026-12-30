@@ -2,7 +2,7 @@
 import _path  # noqa: F401  first: it finds the app
 import os, re, tempfile
 import app, config, episodes, analytics, channels, automation, sessions, pcsetup, system
-config.PREFS = os.devnull; assert config.load_prefs() == {"lang": config.OS_LANG} and config.OS_LANG in config.LANGS  # first run: the language of Windows
+config.PREFS = os.devnull; assert config.load_prefs() == {"lang": "es"}  # la primera vez, en español
 config.load_prefs = dict  # no prefs.json: the messages come in the source language, whatever this PC uses
 
 
@@ -134,41 +134,21 @@ with tempfile.TemporaryDirectory() as tmp:
     config.VIDEOS, config.CHJSON, config.SKILLS, config.CHANNELS[:], config.CH = keep[:3] + (keep[3], keep[4]); drop(b)
 print("CHANNEL_NEW_OK")
 
-# phone access: a non-loopback client needs a Tailscale address and the token; the token link sets a cookie
-import ipaddress, socket
-lan = socket.gethostbyname(socket.gethostname())
-if not ipaddress.ip_address(lan).is_loopback:
-    keep = config.REMOTE, config.TAILNET
-    config.REMOTE = {"token": "tok123"}
-    srv = ThreadingHTTPServer(("0.0.0.0", 0), app.Handler); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        redirect_request = lambda *a: None
-    op = urllib.request.build_opener(NoRedirect)
-    def code(path, cookie=""):
-        try: return op.open(urllib.request.Request(f"http://{lan}:{srv.server_port}{path}", headers={"Cookie": cookie} if cookie else {})).status, None
-        except urllib.error.HTTPError as e: return e.code, e.headers.get("Set-Cookie")
-    config.TAILNET = ipaddress.ip_network("192.0.2.0/24")  # this address is not in the tailnet: shut out even with the token
-    assert code("/?t=tok123")[0] == 403
-    config.TAILNET = ipaddress.ip_network(lan + "/32")  # pretend the LAN address is a Tailscale one
-    assert code("/api/prefs")[0] == 403 and code("/?t=bad")[0] == 403 and code("/api/prefs", "ss_t=bad")[0] == 403
-    s, ck = code("/?t=tok123")
-    assert s == 302 and ck.startswith("ss_t=tok123;") and "HttpOnly" in ck
-    assert code("/api/prefs", "x=1; ss_t=tok123")[0] == 200
-    assert urllib.request.urlopen(f"http://127.0.0.1:{srv.server_port}/api/prefs").status == 200  # this PC: no token
-    def hit(path, method="GET", **h):  # another web page must not drive or read the server
-        try: return urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_port}{path}", b"{}" if method == "POST" else None, h, method=method)).status
-        except urllib.error.HTTPError as e: return e.code
-    assert hit("/api/yt/analysis_delete", "POST", **{"Sec-Fetch-Site": "cross-site"}) == 403
-    assert hit("/api/yt/analysis_delete", "POST", Origin="http://evil.example") == 403
-    assert hit("/api/prefs", Host=f"evil.example:{srv.server_port}") == 403
-    assert hit("/api/prefs", **{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "no-cors"}) == 403
-    assert hit("/", **{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate"}) == 200
-    assert hit("/api/prefs", Host=f"localhost:{srv.server_port}", **{"Sec-Fetch-Site": "same-origin"}) == 200
-    skip = lambda n: bool(re.search(analytics.EP_SKIP, n, re.I))
-    assert [skip(n) for n in ("latest_video.mp4", "clean_energy_v3.mp4", "ep_clean.mp4", "x_sem_sfx_v1.mp4", "a_test_v2.mp4", "preview_v1.mp4", "final_v3.mp4")] == [False, False, True, True, True, True, False]
-    srv.shutdown(); srv.server_close()
-    config.REMOTE, config.TAILNET = keep
-print("REMOTE_OK")
+# the server answers only this computer, and another web page must not drive or read it
+srv = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler); threading.Thread(target=srv.serve_forever, daemon=True).start()
+def hit(path, method="GET", **h):  # another web page must not drive or read the server
+    try: return urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_port}{path}", b"{}" if method == "POST" else None, h, method=method)).status
+    except urllib.error.HTTPError as e: return e.code
+assert hit("/api/yt/analysis_delete", "POST", **{"Sec-Fetch-Site": "cross-site"}) == 403
+assert hit("/api/yt/analysis_delete", "POST", Origin="http://evil.example") == 403
+assert hit("/api/prefs", Host=f"evil.example:{srv.server_port}") == 403
+assert hit("/api/prefs", **{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "no-cors"}) == 403
+assert hit("/", **{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate"}) == 200
+assert hit("/api/prefs", Host=f"localhost:{srv.server_port}", **{"Sec-Fetch-Site": "same-origin"}) == 200
+skip = lambda n: bool(re.search(analytics.EP_SKIP, n, re.I))
+assert [skip(n) for n in ("latest_video.mp4", "clean_energy_v3.mp4", "ep_clean.mp4", "x_sem_sfx_v1.mp4", "a_test_v2.mp4", "preview_v1.mp4", "final_v3.mp4")] == [False, False, True, True, True, True, False]
+srv.shutdown(); srv.server_close()
+print("LOCAL_ONLY_OK")
 
 # analytics.an_scope(): "Nova análise" reads all videos, the last <days> or the newest <count>
 import time
@@ -192,8 +172,6 @@ with tempfile.TemporaryDirectory() as root:
     m1 = automation.mode_set("auto_demo", "mixed", ["9:00", "18:00", "bad"]); assert m1["times"] == ["18:00"] and m1["mode"] == "mixed"
     assert automation.mode_set("auto_demo", "auto", [])["since"] == m1["since"]  # mixed -> auto keeps the start
     assert automation.mode_get("nobody")["mode"] == "review"
-    risky = lambda cmd: bool(sessions.Claude.RISKY.search(cmd))
-    assert risky("Remove-Item -Recurse out") and risky("git push origin main") and not risky("ffmpeg -pix_fmt yuv420p -f mp4 out.mp4")
 print("AUTO_OK")
 
 # Configuração: API keys a channel declares, the queue list, what an export would tie to this PC, GET /api/setup

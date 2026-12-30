@@ -322,10 +322,6 @@ dialog:is(#sm-dlg, #chset)[open] { transition: opacity 180ms var(--ease-out), tr
 .sm-exp-done { display: flex; flex-direction: column; gap: var(--s-4); }
 .sm-exp-done video { max-height: 46vh; max-width: 100%; align-self: center; border-radius: var(--r-md); background: #000; }
 .sm-exp-acts { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-.sm-qr { display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4); border-radius: var(--r-md); background: var(--bg); }
-.sm-qr svg { width: 148px; height: 148px; flex: none; background: #fff; border-radius: var(--r-sm); }
-.sm-qr div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.sm-qr code { overflow-wrap: anywhere; font-size: var(--fs-meta); }
 .sm-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; padding: 10px 16px; border-radius: var(--r-md);
   background: var(--surface-3); color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 0 1px var(--border-strong); font-size: var(--fs-base);
   animation: sm-in 200ms var(--ease-out); }

@@ -361,7 +361,7 @@ body.tab-dragging, body.tab-dragging * { cursor: grabbing !important; user-selec
   #new-ep .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 .view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-#studio, #episodes, #entregas, #overview, #ideas, #market, #setup { overflow: hidden; }
+#studio, #episodes, #entregas, #overview, #ideas, #setup { overflow: hidden; }
 
 /* ---------- stage stepper ---------- */
 #studio > .strip { flex-shrink: 0; padding: 12px 12px 10px; border-bottom: 1px solid var(--border); }
@@ -612,7 +612,7 @@ pre.credit { margin: 8px 0 0; white-space: pre-wrap; font: 12px/1.55 var(--mono)
 .info-txt { white-space: pre-wrap; display: grid; gap: 8px; justify-items: start; }
 
 /* ---------- episodes and deliveries ---------- */
-#episodes, #entregas, #overview, #ideas, #market, #setup { overflow: auto; padding: 16px; }
+#episodes, #entregas, #overview, #ideas, #setup { overflow: auto; padding: 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 200px)); gap: 12px; align-content: start; }
 .ep { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: border-color 140ms ease; }
 .ep:hover { border-color: var(--border-strong); }
@@ -937,14 +937,6 @@ dialog.ask::backdrop { background: rgba(4, 4, 6, .65); }
   .alist { grid-template-columns: minmax(0, 1fr); }
   .vgrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
-/* .remote (app.js): opened from the phone, any viewport ("desktop site" too): download instead of opening Explorer on the PC */
-.remote :is(.menu .open, #open-entregas, [data-reveal], [data-open]) { display: none; }
-.remote .menu .dl { display: block; text-decoration: none; overflow-wrap: anywhere; }
-.remote .dl-btn {
-  display: block; padding: 8px 10px; border-radius: var(--radius); text-align: center; text-decoration: none;
-  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
-}
-.remote .dl-btn { margin-top: 8px; }
 
 /* extras.js: YouTube box, views badge, queue + tools row on the episodes page */
 .ov-yt h3 { margin-bottom: 6px; }

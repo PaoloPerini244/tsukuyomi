@@ -1,4 +1,4 @@
-// Video Studio UI: channel sidebar, episode pages (Visão geral and the steps) + Claude chat, episodes and deliveries.
+// Tsukuyomi UI: channel sidebar, episode pages (Visão geral and the steps) + Claude chat, episodes and deliveries.
 const $ = s => document.querySelector(s);
 // errors nobody catches go to the app's log, which "Copiar diagnóstico" reads (support.py). At most 20 per page load.
 let errorsSent = 0;
@@ -6,7 +6,6 @@ const reportError = e => errorsSent++ < 20 && fetch('/api/ui_error', { method: '
 addEventListener('error', e => reportError(e.error || `${e.message} ${e.filename}:${e.lineno}`));
 addEventListener('unhandledrejection', e => reportError(e.reason));
 // opened from another device (the phone, over Tailscale): download buttons instead of the PC's folder buttons
-if (!['127.0.0.1', 'localhost'].includes(location.hostname)) document.documentElement.classList.add('remote');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const md = s => esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
 // small markdown documents (STYLE.md): headings, bullets and paragraphs; everything else stays plain text
@@ -402,15 +401,14 @@ async function openEp(st) {
   if (!r.ok) st.opened = false;
 }
 // a new episode already under way is shown again; "Nova conversa" starts it over
-async function newEpisode(draft, mine) {  // draft: the text left in the box to edit; never sent, never over a draft or a conversation already there. mine: the app's own last draft (guided.js)
+async function newEpisode(draft, mine) {  // draft: the text left in the box to edit; never sent, never over a draft or a conversation already there. mine: the app's own last draft
   const ch = cur, key = ch + ':new', here = () => `${cur}|${tab}|${activeKey()}`, from = here();
   const r = await api('/api/new_episode', {}, stOf(key)).then(x => x.ok ? x.json() : null).catch(() => null);
   if (here() !== from) return;  // you went to another channel or page while it answered
   if (!r) return tell(I18N.t('O app não respondeu. Tente de novo.'));
   const st = stOf(key);
   const named = I18N.t('Vamos fazer um {} novo sobre: ').replace('{}', () => st.ch.name);
-  const blank = window.isGuided?.(st.ch) ? I18N.t('Vamos fazer um vídeo novo sobre: ') : named;  // a Marketplace style's name is not a kind of video
-  if (!r.kept && (!st.draft || (draft && [blank, named, mine].includes(st.draft)))) { st.draft = draft || blank; store.set('ss.draft.' + key, st.draft); }  // left untouched, it is not the user's draft
+  if (!r.kept && (!st.draft || (draft && [named, mine].includes(st.draft)))) { st.draft = draft || named; store.set('ss.draft.' + key, st.draft); }  // left untouched, it is not the user's draft
   store.set('ss.ep.' + ch, '');
   showConv(); setTab('studio');
   chatOff(false, true);  // a hidden chat would hide the box; your own open/closed choice stays saved
@@ -430,14 +428,14 @@ const STARTER = [
 const setupNote = () => typeof SETUP !== 'undefined' && SETUP && !SETUP.ok ? '<p class="starter-note"><span>Falta preparar este PC para fazer vídeos.</span> <button class="link" id="starter-setup">Abrir a Configuração</button></p>' : '';
 // a gallery engine (gallery_packs.py) before its first episode: its sample episode is one click away
 const LOOK_SKILL = /^vs-(lowpoly|comic|orbit|routes|data)-video$/;
-const hasSample = ch => LOOK_SKILL.test(ch.skill);  // the Marketplace engines have their own first screen (guided.js)
+const hasSample = ch => LOOK_SKILL.test(ch.skill);
 const SAMPLE_DRAFT = 'Quero começar pelo episódio de exemplo deste canal. Leia _engine/sample/script_v1.md e _engine/sample/scenes.json e copie os dois para uma pasta de episódio nova, com um nome que ainda não existe. Depois me mostre o roteiro e espere a minha aprovação antes de continuar.';
 const lookHtml = () => `<div class="empty-state none starter-empty"><h3>Faça seu primeiro vídeo</h3><p>Este canal já vem com um episódio de exemplo. Comece por ele ou crie o seu.</p>
   <div class="starter-acts"><button data-new-ep>Criar episódio</button><button class="primary" id="look-sample">Começar pelo exemplo</button></div>
   <p class="starter-note">O pedido do exemplo vira uma mensagem no chat. Você edita e envia quando quiser.</p>
   ${setupNote()}</div>`;
-const starterHtml = () => `<div class="empty-state none starter-empty"><h3>Faça seu primeiro vídeo</h3><p>Veja um exemplo pronto, escolha um tema ou comece com a sua ideia.</p>
-  <div class="starter-acts"><button id="starter-watch">Ver exemplo</button><button class="primary" data-new-ep>Criar episódio</button></div>
+const starterHtml = () => `<div class="empty-state none starter-empty"><h3>Faça seu primeiro vídeo</h3><p>Escolha um tema ou comece com a sua ideia.</p>
+  <div class="starter-acts"><button class="primary" data-new-ep>Criar episódio</button></div>
   <div class="starter-topics">${STARTER.map(([t, d, , ic], i) => `<button data-starter-topic="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><strong>${t}</strong><small>${d}</small></span></button>`).join('')}</div>
   <p class="starter-note">O tema vira uma mensagem no chat. Você edita e envia quando quiser.</p>
   ${setupNote()}</div>`;
@@ -625,7 +623,7 @@ const H = {
 // ---------- attention: Claude waits for you while you look elsewhere: a toast, a soft chime and "● " in the title ----------
 const ATTN = new Set();  // conversation keys waiting for a look
 const onScreen = st => isCur(st) && (tab === 'studio' || !document.body.classList.contains('chat-off'));
-const titleMark = () => { document.title = (ATTN.size ? '● ' : '') + 'Video Studio'; };
+const titleMark = () => { document.title = (ATTN.size ? '● ' : '') + 'Tsukuyomi'; };
 function attention(st, e) {
   if (!fresh(e) || (onScreen(st) && document.hasFocus())) return;
   ATTN.add(st.key); titleMark(); chime();
@@ -892,7 +890,6 @@ addEventListener('keydown', e => {
 // the pages that are not a channel: [title, subtitle, the function that paints them]
 const VIEWS = { overview: ['Canais', 'Os números do YouTube de todos os canais conectados', 'ovAllPaint'], entregas: ['Produção', 'Todos os episódios de todos os canais, da ideia ao YouTube'],
   ideas: ['Ideias', 'Vídeos do nicho que fizeram muito mais views que a média, e a fila de temas de cada canal', 'ideasPaint'],
-  market: ['Marketplace', 'Estilos prontos para criar outros tipos de vídeo', 'marketPaint'],
   setup: ['Configuração', 'O que este PC precisa para fazer vídeos', 'setupPaint'] };
 function show(id, t = 'episodes') {
   window.Simple?.hide();
@@ -922,7 +919,7 @@ function show(id, t = 'episodes') {
   const c = DATA.channels.find(c => c.id === id);
   $('#title').textContent = c.name; $('#title').title = c.about; $('#about').textContent = c.about; $('#crumb-ch').textContent = c.name;
   for (const v in VIEWS) $('#' + v).hidden = true;
-  input.placeholder = c.kind === 'brand' ? 'Ex.: deixe a chamada mais curta e use a foto do café no começo' : window.isGuided?.(c) ? 'Ex.: vamos fazer um vídeo novo sobre…' : `Ex.: vamos fazer um ${c.name} novo sobre…`;
+  input.placeholder = c.kind === 'brand' ? 'Ex.: deixe a chamada mais curta e use a foto do café no começo' : `Ex.: vamos fazer um ${c.name} novo sobre…`;
   showConv();
   if (c.kind === 'brand') return Simple.show(c);  // a business brand: simple mode (simple.js)
   setTab(t);
@@ -950,7 +947,6 @@ function setTab(t) {
   $('#studio').hidden = t !== 'studio'; $('#episodes').hidden = t !== 'episodes'; $('#editor').hidden = t !== 'editor';
   if (t !== 'editor') Editor.hide();
   window.paintPreview?.();  // gallery.js: the channel's example video, never the previous channel's while the state loads
-  window.paintGuided?.();  // guided.js: the first video of a Marketplace style
   if (t === 'episodes' && $('#eplist').dataset.ch !== cur) { $('#eplist').dataset.ch = ''; $('#eplist').innerHTML = '<p class="none loading">Carregando episódios…</p>'; }
   if (t === 'studio') { paint(); renderPage(true); }
   else if (t === 'editor') { $('#ed-back-l').textContent = STEPS.find(s => s.id === page)?.label || 'Visão geral'; Editor.show(cur, epOf(cur)); }
@@ -965,7 +961,6 @@ $('#go-entregas').onclick = () => show('entregas');
 $('#go-overview').onclick = () => show('overview');
 $('#go-ideas').onclick = () => show('ideas');
 $('#go-setup').onclick = () => show('setup');
-$('#go-market').onclick = () => show('market');
 $('#open-entregas').onclick = () => post('/api/open', {});
 $('#ent-filter').onclick = e => { const b = e.target.closest('[data-ent]'); if (b) { store.set('ss.ent.ch', b.dataset.ent); prodPaint(); paint(); } };
 $('#prod-q').oninput = () => prodPaint();
@@ -1860,7 +1855,6 @@ $('#newch-example').onclick = () => {
 };
 $('#wel-new').onclick = () => $('#new-ch').click();
 $('#new-brand').onclick = $('#wel-brand').onclick = () => Simple.newBrand();
-$('#wel-market').onclick = () => show('market');
 $('#wel-install').onclick = () => { $('#new-ch').click(); $('#newch-import').click(); };  // in the dialog too: it shows the check and any error
 $('#wel-example').onclick = () => { $('#new-ch').click(); installPack(null, 'example=1'); };  // in the dialog, so an error shows there
 // a pack file the user picked, (example=1) the example channel that ships with the app, or (look=<id>) a gallery engine
@@ -1884,7 +1878,7 @@ async function installPack(file, q = '') {
     const say = [I18N.t('Instalar este estilo?'), '',
       `${I18N.t('Nome')}: ${plain(p.name, 40)}`,
       `${I18N.t('Versão')}: ${plain(p.version, 20) || '—'}`,
-      `${I18N.t('Origem')}: ${I18N.t(p.verified === true ? 'Assinatura verificada pelo Video Studio' : 'Pacote sem assinatura')}`, '',
+      `${I18N.t('Origem')}: ${I18N.t(p.verified === true ? 'Assinatura verificada pelo Tsukuyomi' : 'Pacote sem assinatura')}`, '',
       I18N.t('Um estilo executa código neste PC. Instale só se você confia em quem fez o arquivo.')];
     if (!await ask(say.join('\n'), { yes: I18N.t('Instalar'), danger: p.verified !== true, careful: true })) return stop('');  // a stray Enter must not install a file someone sent
     digest = 'digest=' + p.digest;
@@ -1904,18 +1898,13 @@ async function installPack(file, q = '') {
   await refresh();
   const ch = DATA.channels.find(c => c.id === j.id);
   if (ch && !$(`.side-item[data-ch="${ch.id}"]`)) railItem(ch);
-  const guided = window.isGuided?.(ch) && !ch.episodes.length;
-  if (j.missing.length && !guided) return show('setup');
-  if (guided) {
-    window.setupCheck?.(false, true);  // the new channel now has its own dependencies
-    if (!had.includes(j.id)) chatOff(true, true);  // first look at the form, without changing the saved chat preference
-  }
+  if (j.missing.length) return show('setup');
   if (ch) show(ch.id);
 };
 // a .ssengine opened from the Explorer: the server holds the file until the page takes it (support.py)
 async function takeOpenedPack() {
   const r = await fetch('/api/opened_pack').catch(() => null), { name } = r?.ok ? await r.json() : {};
-  if (!name || document.documentElement.classList.contains('remote')) return;
+  if (!name) return;
   const busy = document.querySelector('dialog[open]');
   if (busy) return busy.addEventListener('close', takeOpenedPack, { once: true });
   const bytes = await fetch('/api/opened_pack?file=1').then(x => x.blob()).catch(() => null);
@@ -2040,7 +2029,6 @@ $('#newch-form').onsubmit = async e => {
 function openEpisode(slug, ch = cur) { openTab(`${ch}:${slug || 'new'}`); input.focus(); }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-new-ep]')) return $('#new-ep').click();
-  if (e.target.closest('#starter-watch')) return $('#wel-preview')?.click();  // the welcome page's example dialog
   if (e.target.closest('#starter-setup')) return show('setup');
   if (e.target.closest('#look-sample')) return newEpisode(I18N.t(SAMPLE_DRAFT));
   const topic = e.target.closest('[data-starter-topic]');
@@ -2176,7 +2164,7 @@ function railItem(ch) {
 
 // ---------- boot ----------
 (async () => {
-  // Local requests can resolve before the parser reaches guided.js, extras.js or the brand editor.
+  // Local requests can resolve before the parser reaches extras.js or the brand editor.
   if (document.readyState === 'loading') await new Promise(resolve =>
     document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   try {

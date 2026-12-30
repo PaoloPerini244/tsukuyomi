@@ -5,8 +5,8 @@ import config, pcsetup, sessions, system
 import ctypes, getpass, json, logging, logging.handlers, os, platform, re, sys, threading, time, traceback, urllib.request
 
 # ---------- a new version ----------
-PROJECT = "https://github.com/GabrielVigioli/video-studio"
-LATEST = "https://api.github.com/repos/GabrielVigioli/video-studio/releases/latest"
+PROJECT = "https://github.com/PaoloPerini244/tsukuyomi"
+LATEST = "https://api.github.com/repos/PaoloPerini244/tsukuyomi/releases/latest"
 CHECK_EVERY = 6 * 3600
 _latest = {"at": 0.0, "tag": ""}
 
@@ -23,35 +23,15 @@ def new_version():
     if time.time() - _latest["at"] > CHECK_EVERY:
         _latest["at"] = time.time()
         try:
-            ask = urllib.request.Request(LATEST, headers={"User-Agent": "VideoStudio", "Accept": "application/vnd.github+json"})
+            ask = urllib.request.Request(LATEST, headers={"User-Agent": "Tsukuyomi", "Accept": "application/vnd.github+json"})
             with urllib.request.urlopen(ask, timeout=8) as r: _latest["tag"] = str(json.loads(r.read(1 << 20)).get("tag_name") or "")
         except (OSError, ValueError, AttributeError): pass
     found = numbers(_latest["tag"])
     return ".".join(map(str, found)) if found > numbers(config.VERSION) else ""
 
 
-# ---------- the store's prices ----------
-_prices = {"at": 0.0, "sales": {}}
-
-
-def store_prices():
-    """{"style": "US$ 25", "bundle": "US$ 59"} as the store shows them in this country, or {} offline or while nothing is for sale."""
-    if config.STORE_URL and time.time() - _prices["at"] > CHECK_EVERY:
-        try:
-            ask = urllib.request.Request(config.STORE_URL + "/api/config", headers={"User-Agent": "VideoStudio"})
-            with urllib.request.urlopen(ask, timeout=8) as r: _prices.update(at=time.time(), sales=json.loads(r.read(1 << 20)).get("sales") or {})
-        except (OSError, ValueError, AttributeError): pass
-    return price_labels(_prices["sales"])
-
-
-def price_labels(sales):
-    reais = sales.get("country") == "BR" and sales.get("pricesBRL")
-    shown = {k: str(v) for k, v in (reais or sales.get("prices") or {}).items() if re.fullmatch(r"\d{1,5}(\.\d\d)?", str(v))}
-    return {k: "R$ " + v.replace(".", ",") if reais else "US$ " + v for k, v in shown.items()}
-
-
 # ---------- the error log ----------
-log = logging.getLogger("videostudio")
+log = logging.getLogger("tsukuyomi")
 log.propagate = False
 
 
@@ -75,15 +55,13 @@ def log_error(where, e):
 # ---------- the text for a support request ----------
 def without_private_data(text):
     """Takes out what identifies the user or opens an account: keys, e-mails, links' secrets, the user and PC names."""
-    secrets = [*config.load_keys().values(), (config.REMOTE or {}).get("token"), (config.REMOTE or {}).get("ntfy")]
+    secrets = config.load_keys().values()
     for s in secrets:
         if s: text = text.replace(s, "<key>")
     text = re.sub(r"\b(?:sk|rk|pk|whsec|sb|ghp|gho|xox[a-z]|AIza)[-_A-Za-z0-9]{12,}", "<key>", text)
     text = re.sub(r"(?i)(bearer|token|key|secret|password|authorization)(\W{1,4}(?:basic |bearer )?)[^\s\"',;&]{8,}", r"\1\2<key>", text)
     text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "<email>", text)
-    ours = {skill for skill, _, _ in pcsetup.STYLES.values()}  # the store's styles are no secret, and support needs their names
     for c in config.CHANNELS:  # a traceback may carry a channel's folder or name
-        if c.get("skill") in ours: continue
         for name in (c.get("name"), c.get("id")):
             if name and len(name) > 2: text = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "<channel>", text, flags=re.I)
     home = os.path.expanduser("~")
@@ -104,13 +82,10 @@ def diagnostic():
     An episode's name can still show in an error, so the page says to read the text before sending it."""
     state = pcsetup.setup_state()
     mark = lambda ok: "ok" if ok else "MISSING"
-    lines = [f"Video Studio {config.VERSION}", f"{platform.platform()} · Python {platform.python_version()} · {config.load_prefs()['lang']}",
+    lines = [f"Tsukuyomi {config.VERSION}", f"{platform.platform()} · Python {platform.python_version()} · {config.load_prefs()['lang']}",
              f"Channels: {len(config.CHANNELS)}", "", "Programs"]
     lines += [f"- {t['id']}: {mark(t['ok'])}" for t in state["tools"]]
-    lines += ["", "Styles"]
-    lines += [f"- {k}: {mark(False) + ' ' + ', '.join(s['missing'] + s['packages']) if s['missing'] or s['packages'] else 'ok'}" for k, s in state["styles"].items()]
     failed = [f"- {step}: {f['log']}" for step, f in state["fixes"].items() if f["state"] == "fail"]
-    failed += ["- setup: " + l for l in last_lines(os.path.join(config.LOGS, "install.log"), 400) if "FAILED" in l][-5:]
     if failed: lines += ["", "Failed installs", *failed]
     lines += ["", "Last errors", *(last_lines(log_file(), 60) or ["none"])]
     return without_private_data("\n".join(lines))
@@ -143,7 +118,7 @@ def hand_to_running_app(port, path):
     if system.PLATFORM == "win32": ctypes.windll.user32.AllowSetForegroundWindow(-1)  # this process has the click, the other one the window
     ask = urllib.request.Request(f"http://127.0.0.1:{port}/api/open_app", json.dumps({"pack": path}).encode(), {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(ask, timeout=10) as r: return json.loads(r.read(4096)).get("app") == "Video Studio"
+        with urllib.request.urlopen(ask, timeout=10) as r: return json.loads(r.read(4096)).get("app") == "Tsukuyomi"
     except (OSError, ValueError, AttributeError): return False
 
 

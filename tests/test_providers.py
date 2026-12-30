@@ -17,7 +17,7 @@ assert a["ANTHROPIC_BASE_URL"] == "https://api.deepseek.com/anthropic" and a["AN
 assert a["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "deepseek-v4-pro" and a["PATH"] == "x"
 assert "OPENROUTER_API_KEY" not in a and "DEEPSEEK_API_KEY" not in a  # a key only reaches its own provider, as the token
 b = providers.env("b", BASE)  # a Claude channel keeps the user's own proxy, never gets a provider key
-assert b["ANTHROPIC_BASE_URL"] == "https://stray.example" and not {"DEEPSEEK_API_KEY", "OPENROUTER_API_KEY"} & set(b) and b["ANTHROPIC_API_KEY"] == "sk-ant"
+assert b["ANTHROPIC_BASE_URL"] == "https://stray.example" and not {"DEEPSEEK_API_KEY", "OPENROUTER_API_KEY"} & set(b) and "ANTHROPIC_API_KEY" not in b  # billed apart from the plan: it never reaches the session
 b = providers.env("b", BASE | {"ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic/"})  # pointed at a provider: the login never goes there
 assert not {"ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN"} & set(b)
 assert dict(os.environ) == before and BASE["ANTHROPIC_BASE_URL"] == "https://stray.example"  # nothing mutated

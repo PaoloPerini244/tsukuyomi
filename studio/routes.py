@@ -3,7 +3,7 @@
 import config, episodes, analytics, channels, automation, sessions, pcsetup, support, system
 import editor, youtube, providers
 import brands, gallery_packs, project, render, strips
-import hashlib, ipaddress, json, os, queue, re, shutil, subprocess, tempfile, threading, time, webbrowser
+import hashlib, json, os, queue, re, shutil, subprocess, tempfile, threading, time, webbrowser
 from urllib.parse import parse_qs, quote, urlsplit
 
 # ---------- HTTP routes ----------
@@ -47,7 +47,7 @@ def get_state(h, q):
             "channels": channels.channels_state(),
             "models": {k: s.model for k, s in sessions.convs.items()}, "efforts": {k: s.effort for k, s in sessions.convs.items()},
             "fresh": [c["id"] for c in config.CHANNELS if f"{c['id']}:new" in sessions.epconv() or getattr(sessions.convs.get(f"{c['id']}:new"), "session_id", None)],
-            "limits": sessions.load_limits(), "prefs": config.load_prefs(), "store": config.STORE_URL, "deliveries": os.path.basename(config.ENTREGAS), "root": os.path.basename(config.ROOT), "version": config.VERSION}
+            "limits": sessions.load_limits(), "prefs": config.load_prefs(), "deliveries": os.path.basename(config.ENTREGAS), "root": os.path.basename(config.ROOT), "version": config.VERSION}
 
 
 @route(GET, "/api/prefs")
@@ -143,8 +143,8 @@ def get_yt_stats(h, q):  # {video id: numbers} of one channel's posted episodes
 def get_yt_callback(h, q):  # Google sends the browser back here after the user allows the app
     try: analytics.YT_STATS.pop(youtube.finish(q.get("code", ""), q.get("state", ""), f"http://127.0.0.1:{h.server.server_port}/yt/callback"), None); ok = True
     except (youtube.YTError, KeyError) as e: ok, err = False, str(e)
-    b = (config.L("YouTube conectado. Pode fechar esta aba e voltar ao Video Studio.", "YouTube connected. You can close this tab and go back to Video Studio.",
-           "YouTube conectado. Puedes cerrar esta pestaña y volver a Video Studio.") if ok else "YouTube: " + err + (" " + q["error"] if q.get("error") else "")).encode()
+    b = (config.L("YouTube conectado. Pode fechar esta aba e voltar ao Tsukuyomi.", "YouTube connected. You can close this tab and go back to Tsukuyomi.",
+           "YouTube conectado. Puedes cerrar esta pestaña y volver a Tsukuyomi.") if ok else "YouTube: " + err + (" " + q["error"] if q.get("error") else "")).encode()
     h.send_response(200 if ok else 400); h.send_header("Content-Type", "text/plain; charset=utf-8")
     h.send_header("Content-Length", str(len(b))); h.end_headers(); h.wfile.write(b)
     return SENT
@@ -350,10 +350,6 @@ def post_setup_fix(h, body, c):  # an installer step again, from the Configuraç
 def get_new_version(h, q): return {"version": support.new_version(), "page": support.PROJECT + "/releases/latest"}
 
 
-@route(GET, "/api/store_prices")
-def get_store_prices(h, q): return support.store_prices()
-
-
 @route(GET, "/api/diagnostic")
 def get_diagnostic(h, q): return {"text": support.diagnostic()}
 
@@ -366,10 +362,9 @@ def post_ui_error(h, body, c):  # an error in the page, kept for the diagnostic
 
 @route(POST, "/api/open_app")
 def post_open_app(h, body, c):  # a second start of the app, maybe with a .ssengine the user double-clicked
-    if not ipaddress.ip_address(h.client_address[0]).is_loopback: return {"error": "not found"}, 404  # never from the phone
     if body.get("pack") and not support.open_pack(str(body["pack"])): return {"error": "not a pack"}, 400
     support.show_window()
-    return {"app": "Video Studio"}
+    return {"app": "Tsukuyomi"}
 
 
 @route(GET, "/api/opened_pack")
@@ -535,11 +530,11 @@ def post_script_save(h, body, c):  # the Roteiro page: an edited script becomes 
     try: new = episodes.next_version(os.path.dirname(real), os.path.basename(real), text.replace("\n", "\r\n") if crlf else text)
     except OSError as e: return {"error": str(e)}, 409
     sessions.conv(c["id"], slug).say(config.L(
-        f"Salvei pelo Video Studio uma versão nova do roteiro de {slug}: {new}, editada a partir de {real}. "
+        f"Salvei pelo Tsukuyomi uma versão nova do roteiro de {slug}: {new}, editada a partir de {real}. "
         f"Compare as duas (diff) e refaça só o que a mudança pede. Antes de etapas caras (voz paga, render final), me pergunte.",
-        f"I saved a new version of the script of {slug} from Video Studio: {new}, edited from {real}. "
+        f"I saved a new version of the script of {slug} from Tsukuyomi: {new}, edited from {real}. "
         f"Compare the two (diff) and redo only what the change asks for. Before costly steps (paid voice, final render), ask me.",
-        f"Guardé desde Video Studio una versión nueva del guion de {slug}: {new}, editada a partir de {real}. "
+        f"Guardé desde Tsukuyomi una versión nueva del guion de {slug}: {new}, editada a partir de {real}. "
         f"Compara las dos (diff) y rehaz solo lo que pide el cambio. Antes de pasos caros (voz de pago, render final), pregúntame."))
     return {"file": new}
 
@@ -780,19 +775,19 @@ def s_approve(body, s):
     if not gate or not any(e[0] == body.get("slug") for e in episodes.scan(s.ch)): return {"error": "bad stage"}, 400
     episodes.approve(s.ch, body["slug"], body["stage"])
     slug, en_g, es_g = body["slug"], *config.GATE_L.get(body["stage"], (gate, gate))
-    s.say(config.L(f"Aprovei o vídeo final do episódio {slug} no Video Studio (gravado em episode.json). Agora:\n"
+    s.say(config.L(f"Aprovei o vídeo final do episódio {slug} no Tsukuyomi (gravado em episode.json). Agora:\n"
             "1. Limpeza: liste o que vai apagar (testes, frames, versões antigas) e me pergunte se pode. Só apague depois do meu OK.\n"
             "2. Retro: proponha as melhorias nas skills e no motor e me mostre cada trecho para aprovar antes de gravar.",
-            f"I approved the final video of episode {slug} in Video Studio (saved in episode.json). Now:\n"
+            f"I approved the final video of episode {slug} in Tsukuyomi (saved in episode.json). Now:\n"
             "1. Cleanup: list what you will delete (tests, frames, old versions) and ask me first. Delete only after my OK.\n"
             "2. Retro: propose the improvements to the skills and the engine, and show me each piece to approve before saving it.",
-            f"Aprobé el video final del episodio {slug} en Video Studio (guardado en episode.json). Ahora:\n"
+            f"Aprobé el video final del episodio {slug} en Tsukuyomi (guardado en episode.json). Ahora:\n"
             "1. Limpieza: enumera lo que vas a borrar (pruebas, fotogramas, versiones viejas) y pregúntame si puedo. Borra solo después de mi OK.\n"
             "2. Retro: propón las mejoras en las skills y en el motor, y muéstrame cada parte para aprobarla antes de guardarla.")
           if body["stage"] == "final_ok" else
-          config.L(f"Aprovei a etapa {gate} do episódio {slug} no Video Studio (gravado em episode.json). Pode seguir.",
-            f"I approved the {en_g} step of episode {slug} in Video Studio (saved in episode.json). Go ahead.",
-            f"Aprobé la etapa {es_g} del episodio {slug} en Video Studio (guardado en episode.json). Puedes seguir."))
+          config.L(f"Aprovei a etapa {gate} do episódio {slug} no Tsukuyomi (gravado em episode.json). Pode seguir.",
+            f"I approved the {en_g} step of episode {slug} in Tsukuyomi (saved in episode.json). Go ahead.",
+            f"Aprobé la etapa {es_g} del episodio {slug} en Tsukuyomi (guardado en episode.json). Puedes seguir."))
 
 
 def brand_of(c):

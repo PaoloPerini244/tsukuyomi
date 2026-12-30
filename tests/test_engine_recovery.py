@@ -41,7 +41,7 @@ def run_child(root, step):
                 super().__init__(*args, **kwargs)
                 servers.append(self)
         try:
-            with (patch.multiple(config, PORT=0, REMOTE=None, ENTREGAS=str(root/"out")),
+            with (patch.multiple(config, PORT=0, ENTREGAS=str(root/"out")),
                   patch.object(app, "ThreadingHTTPServer", Server),
                   patch.object(app.socket, "create_connection", side_effect=ConnectionRefusedError),
                   patch.object(app.pcsetup, "fresh_path"),

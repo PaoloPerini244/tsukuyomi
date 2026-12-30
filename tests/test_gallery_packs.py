@@ -75,7 +75,7 @@ print("REJECT_OK")
 # every look installs next to the others, with its own name, skill and preset
 for i, p in PRESET.items():
     r, code = post("?look=" + i); assert code == 200 and r["id"] == i and r["name"] == NAMES[i], (r, code)
-    assert config.CH[i]["skill"] == f"vs-{i}-video" and set(config.CH[i]["commands"]) == {"frame", "test", "stills"}
+    assert config.CH[i]["skill"] == f"vs-{i}-video" and set(config.CH[i]["commands"]) == {"frame", "voice", "stills", "test", "final", "deliver"}
     m = engine(i); assert m.STYLE == p and m.PRESETS == {"globe", "orbit", "objects", "title", p}
     s = read(config.SKILLS, f"vs-{i}-video", "SKILL.md")
     assert s.startswith(f"---\nname: vs-{i}-video\n") and f"GUIDE OF {i}: {{braces}} stay" in s and f'{{"1": {{"preset": "{p}", ...}}' in s

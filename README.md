@@ -1,109 +1,64 @@
-<div align="center">
+# Tsukuyomi
 
-<img src="ui/icon.png" alt="" width="88">
+[![CI](https://github.com/PaoloPerini244/tsukuyomi/actions/workflows/ci.yml/badge.svg)](https://github.com/PaoloPerini244/tsukuyomi/actions/workflows/ci.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-4f46e5)](LICENSE)
 
-# Video Studio
+App local para hacer videos cortos con Claude Code: vos decís el tema, Claude escribe el guion, hace la voz y arma el video, y vos aprobás cada paso. Corre en tu computadora y no pide ninguna clave paga: alcanza con tu suscripción de Claude Code.
 
-**Make YouTube videos with Claude Code, in a desktop app.**
-Shorts and long videos. Free and open source.
+> En construcción. Hoy anda la app con su canal de ejemplo y cinco estilos simples. Los videos de muñecos de bloques y las historias que terminan en una decisión son los próximos pasos.
 
-[**Download for Windows**](https://github.com/GabrielVigioli/video-studio/releases/latest/download/VideoStudioSetup.exe) · [Watch the tour](https://youtu.be/JNyVXaey-_w) · [See the styles](https://videostudio-engines.pages.dev)
+## Qué hace
 
-</div>
+1. **Idea:** escribís un tema o le pedís ideas.
+2. **Guion:** lo leés, lo cambiás y lo aprobás. Antes de eso no se arma nada.
+3. **Voz y prueba:** ves una versión rápida y dejás notas sobre los cuadros.
+4. **Final:** queda el mp4 con su título y su descripción.
 
-<img src="docs/screenshots/overview.png" alt="An episode in Video Studio: the newest test, the six steps and the chat with Claude" width="100%">
+También hace videos cortos para un negocio, con su logo, sus colores y sus fotos.
 
-<sub>The bunker video comes from the author's own 3D engine, which is not included.</sub>
+## Instalar
 
-## What it does
+Hace falta Python 3.12 o más nuevo, [Claude Code](https://code.claude.com/docs) con la sesión iniciada, ffmpeg y, para mirar referencias de YouTube, yt-dlp.
 
-You say what the video is about. Claude writes the script, makes the voice and renders the video. You approve each step.
+```bash
+git clone https://github.com/PaoloPerini244/tsukuyomi.git
+cd tsukuyomi
+./install.sh
+./start.sh             # abre la ventana de la app
+./start.sh --browser   # o la abre en tu navegador
+```
 
-1. **Idea**: write a topic, or let Claude find ideas on YouTube.
-2. **Script**: read it, change it, approve it. Nothing renders before that.
-3. **Voice** and **Test**: watch a quick version and leave notes on the frames.
-4. **Final** and **Posting**: get the mp4, or post it to YouTube from the app.
+En la Mac también podés hacer doble clic en `start.command`. Se prueba en macOS y, en cada cambio, en Linux. En Windows no se prueba.
 
-It also makes short videos for a business: give it the logo, the colors and some photos.
+Los programas se instalan con `brew install python ffmpeg yt-dlp` (Mac) o `sudo apt install python3-venv ffmpeg yt-dlp` (Debian y Ubuntu). La página **Configuración** de la app muestra qué falta.
 
-## Styles
+## Stack
 
-A style is a ready-made kind of video. You can start in three ways:
+Python (solo la biblioteca estándar en el servidor), HTML, CSS y JavaScript sin compilación, Playwright para dibujar los cuadros, three.js en el motor de ejemplo y ffmpeg.
 
-- **Included, free:** the *Starter* example channel and five simple styles come with the app.
-- **Marketplace:** five more styles, each with a sample video. One is free per account, the others are paid. Download the style and double-click the file to install it.
-- **Your own:** paste YouTube links or describe the look, and Claude builds a new style with you.
+## Estructura
 
-<img src="docs/screenshots/marketplace.png" alt="The Marketplace page with five video styles" width="100%">
+| Carpeta | Qué tiene |
+| --- | --- |
+| `app.py`, `studio/` | El servidor local y su código |
+| `ui/` | La interfaz, de día y de noche |
+| `examples/` | El canal de ejemplo y los estilos incluidos |
+| `skills/` | Skills de Claude Code |
+| `scripts/`, `tests/` | Controles y tests |
+| `docs/` | [Hacer un motor propio](docs/engines.md) y [publicar en YouTube](docs/youtube.md) |
 
-## New in 1.4.1
+## Seguridad y privacidad
 
-- **Model at the top of the chat:** see which model you are using, and click to change it.
-- **English and Spanish:** many texts that were still in Portuguese are now translated.
-- **Episodes tab** goes back to the episode you just created.
+El servidor atiende solo a tu computadora. De fábrica, Claude te pide permiso para todo; en los modos Mixto y Automático hace sola solo una lista corta de cosas, y el resto te lo pregunta. Tus canales, videos y claves quedan en la carpeta de la app. Sale a internet para hablar con Claude, para lo que vos conectes o bajes, y para ver si hay una versión nueva. Más en [SECURITY.md](SECURITY.md).
 
-## New in 1.4.0
+## Contribuir
 
-- **Marketplace** of ready-made styles.
-- **Guided first video**, from topic to finished video.
-- **One button** installs what a style is missing, such as Blender or FFmpeg.
-- **New models:** Claude Opus 5.6 and Sonnet 5.6.
+Los cambios entran por pull request aprobado: [CONTRIBUTING.md](CONTRIBUTING.md). Nunca se suben recursos de Roblox, claves ni videos.
 
-All versions: [Releases](https://github.com/GabrielVigioli/video-studio/releases).
+## De dónde sale
 
-## Install
+Parte de [Video Studio](https://github.com/GabrielVigioli/video-studio) 1.4.1, de Gabriel Vigioli (MIT). No tiene relación con Roblox Corporation. Los avisos de todo lo ajeno están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-You need Windows 10 or 11 and a Claude **Pro or Max** plan. ChatGPT (Codex) and Gemini CLI also work, but they are experimental.
+## Licencia
 
-1. Download [VideoStudioSetup.exe](https://github.com/GabrielVigioli/video-studio/releases/latest/download/VideoStudioSetup.exe) and open it.
-2. Click **Next** until the end. It installs the app and what it needs.
-3. Click **Connect to Claude** and sign in.
-4. Open Video Studio and click **Open the example channel** to make a first video.
-
-Windows may warn about an unknown publisher, because the installer is not signed yet. Click **More info**, then **Run anyway**.
-
-If something is missing, open **Setup** in the app: it shows what to fix.
-
-macOS, Linux or install by hand: see [docs/install.md](docs/install.md). macOS and Linux are not tested on real PCs yet.
-
-## Learn more
-
-| Page | What it explains |
-|---|---|
-| [Guide](docs/guide.md) | how to make a video, and every screen of the app |
-| [Post to YouTube](docs/youtube.md) | connect your channel and post from the app |
-| [Bring your own engine](docs/engines.md) | make your own style and share it |
-| [Phone access](docs/phone.md) | open the app on your phone |
-| [Skills](skills/) | two Claude Code skills you can use without the app |
-
-## Folders
-
-| Folder | What is in it |
-|---|---|
-| `app.py` | starts the app |
-| `studio/` | the Python code, one topic per file |
-| `ui/` | the interface: plain HTML, CSS and JavaScript |
-| `examples/` | the example channel and the free styles |
-| `skills/` | Claude Code skills |
-| `installer/` | the Windows installer |
-| `tests/` | the tests |
-| `tools/` | small developer scripts |
-| `docs/` | the pages above |
-
-Your channels, videos and keys stay in the app folder on your PC. They are never sent to this repo.
-
-## Help out
-
-Bugs, ideas and code are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To run all tests: `python installer/smoke.py`.
-
-## Privacy
-
-The app runs on your PC and uses your own Claude account. It goes online only for:
-
-- Claude, and any other AI or service you connect, such as YouTube or phone alerts;
-- downloads you ask for, such as programs, a voice or a YouTube reference;
-- a check for a new version, and the prices of the styles.
-
-## License
-
-[MIT](LICENSE). Other people's code and fonts keep their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The styles in the store have their own terms.
+[MIT](LICENSE).

@@ -1,16 +1,15 @@
-# Post to YouTube
+# Publicar en YouTube
 
-[Back to the README](../README.md)
+[Volver al README](../README.md)
 
-Posting uses your own Google app, so no one else's quota or keys are involved. Set it up once:
+Es optativo. Publica con una app de Google tuya, así que no usa la cuota ni las claves de nadie más. Se configura una vez:
 
-1. Open [console.cloud.google.com](https://console.cloud.google.com/) and create a project.
-2. In **APIs & Services**, enable **YouTube Data API v3** and **YouTube Analytics API**.
-3. On the **OAuth consent screen**, pick **External** and add your Google account as a test user.
-4. In **Credentials**, create an **OAuth client ID** of type **Desktop app** and download its JSON.
-5. In the app, click **Set up YouTube** on the channel page, paste the JSON and click **Connect**. Sign in with the channel's account in the browser tab that opens and allow access. Each channel can post to its own YouTube account.
+1. Entrá a [console.cloud.google.com](https://console.cloud.google.com/) y creá un proyecto.
+2. En **APIs y servicios**, habilitá **YouTube Data API v3** y **YouTube Analytics API**.
+3. En la **pantalla de consentimiento**, elegí **Externo** y agregá tu cuenta como usuario de prueba.
+4. En **Credenciales**, creá un **ID de cliente de OAuth** de tipo **App de escritorio** y bajá su JSON.
+5. En la página del canal, abrí la configuración de YouTube, pegá el JSON y conectá la cuenta.
 
-The client and its tokens are saved in `youtube.json` next to `app.py`, on your PC only, and kept out of git. **Forget account** in the same dialog deletes them.
-A post can be private, unlisted or public, or scheduled: a scheduled video stays private until its time. Vertical videos up to 3 minutes become Shorts. A `thumb.jpg` or `thumb.png` in the episode's `entrega` folder is uploaded as the thumbnail.
-Views and likes refresh every 10 minutes at most; the average watch percentage comes from YouTube Analytics, which lags about two days.
-While your Google app is in testing mode, Google may ask you to sign in again after a week; publishing the consent screen avoids that.
+El cliente y sus permisos quedan en `youtube.json`, solo en tu computadora y fuera de git.
+
+Un video se puede subir como privado, no listado o público, o programado. **Atención:** un video programado pasa a público solo cuando llega su hora, y los modos Mixto y Automático programan solos los videos terminados si el canal tiene horarios. Para que nada se publique solo, no le pongas horarios.

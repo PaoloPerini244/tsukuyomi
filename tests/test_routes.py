@@ -21,7 +21,6 @@ config.VIDEOS, config.SKILLS, channels.EXPORTS, config.ENTREGAS = (os.path.join(
 youtube.FILE = os.path.join(T, "youtube.json")  # no YouTube login: nothing here reaches Google
 pcsetup.claude_login = lambda: (False, "")
 support._latest.update(at=time.time(), tag="v99.1.0")  # as if GitHub had just answered
-support._prices.update(at=time.time(), sales={"prices": {"bundle": "59"}})  # and the store
 opened = []; system.open_path = opened.append  # /api/open would open Explorer
 launched, probed = [], []  # codex, gemini and agy: never looked up, asked or opened for real (test_ai_accounts.py tests the module)
 ai_accounts.supported, ai_accounts.command = (lambda: True), (lambda agent: None)
@@ -70,15 +69,14 @@ D, Q = {"ch": "demo", "slug": "fox"}, "ch=demo&slug=fox"
 
 # ---------- GET
 st = expect(200, "/api/state")
-assert [c["id"] for c in st["channels"]] == ["demo"] and len(st["stages"]) == len(config.STAGES) and st["deliveries"] == "deliveries" and st["store"] == config.STORE_URL
+assert [c["id"] for c in st["channels"]] == ["demo"] and len(st["stages"]) == len(config.STAGES) and st["deliveries"] == "deliveries"
 assert "lang" in expect(200, "/api/prefs")
 assert {t["id"] for t in expect(200, "/api/setup?fresh=1")["tools"]} == {"claude", "login", "ffmpeg", "ytdlp"}
 assert isinstance(expect(200, "/api/conversations"), list)
 assert "demo" in expect(200, "/api/status")
 assert expect(200, "/api/new_version")["version"] == "99.1.0"
-assert "Video Studio " + config.VERSION in expect(200, "/api/diagnostic")["text"]
+assert "Tsukuyomi " + config.VERSION in expect(200, "/api/diagnostic")["text"]
 assert expect(200, "/api/opened_pack") == {"name": ""}
-assert expect(200, "/api/store_prices") == {"bundle": "US$ 59"}
 expect(200, "/api/limits")
 assert expect(200, "/api/yt") == {"client": False, "channels": {}, "money": []}
 assert expect(200, "/api/yt/uploads") == {}
@@ -114,18 +112,6 @@ expect(404, "/entregas/nope.mp4"); expect(404, "/entregas/..%2F..%2Fprefs.json")
 assert 'id="setup"' in expect(200, "/") and "function" in expect(200, "/app.js")  # the UI's own files
 expect(404, "/api/nope")
 
-# the gallery's demo video: Range, so the player can seek; without the file, the static handler's 404
-DEMO, real_dirs = "/gallery/starter-demo.mp4", (config.ROOT, config.UI)
-config.ROOT, config.UI = T, os.path.join(T, "ui")
-try:
-    expect(404, DEMO)
-    os.makedirs(os.path.join(config.UI, "gallery")); open(os.path.join(config.UI, "gallery", "starter-demo.mp4"), "wb").write(b"0123456789")
-    with urllib.request.urlopen(urllib.request.Request(URL + DEMO + "?v=1", headers={"Range": "bytes=2-5"}), timeout=10) as r:
-        assert (r.status, r.read(), r.headers["Content-Range"], r.headers["Content-Type"]) == (206, b"2345", "bytes 2-5/10", "video/mp4")
-    with urllib.request.urlopen(URL + DEMO, timeout=10) as r:
-        assert (r.status, r.read(), r.headers["Accept-Ranges"]) == (200, b"0123456789", "bytes")
-finally: config.ROOT, config.UI = real_dirs
-
 # /events: the page's event stream gets what the bus emits
 got = []
 def listen():
@@ -145,7 +131,7 @@ assert expect(200, "/api/prefs", {"lang": "en", "bogus": 1}) == {"lang": "en"}
 expect(400, "/api/setup/fix", {"step": "nope"})
 expect(404, "/api/setup/readme", {"ch": "demo"})
 expect(200, "/api/ui_error", {"text": "x"})
-assert expect(200, "/api/open_app", {}) == {"app": "Video Studio"}
+assert expect(200, "/api/open_app", {}) == {"app": "Tsukuyomi"}
 expect(400, "/api/open_app", {"pack": SCRIPT})  # any other file stays closed to the page
 PACK = os.path.join(T, "new.ssengine")
 with open(PACK, "wb") as f: f.write(b"pack bytes")
@@ -327,8 +313,6 @@ for _ in range(100):
     time.sleep(0.1)
 X = expect(200, "/api/export"); assert len(X) == 1 and X[0]["stage"] == "error" and X[0]["ch"] == BID and X[0]["title"], X
 expect(200, "/api/export_seen", {"ch": BID, "slug": V}); assert expect(200, "/api/export") == []  # closed: no card after a reload
-expect(400, "/api/share", {"ch": BID, "slug": V, "name": "video_v1.mp4"}); expect(404, "/api/share", {"ch": BID, "slug": "x"})
-expect(200, "/api/share_stop", {})
 assert expect(200, f"/api/store?ch={BID}")["installed"] == {}
 expect(400, "/api/store_install", {"ch": BID, "id": "nope"}); expect(400, "/api/store_install", {"id": "promo-video"})
 expect(400, "/api/store_remove", {"ch": BID, "id": "promo-video"})

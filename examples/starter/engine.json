@@ -5,6 +5,6 @@
   "skill": "starter-video",
   "version": "2.0",
   "mono": "3D",
-  "commands": { "frame": "python _engine/make.py frame {ep} {t}", "test": "python _engine/make.py test {ep}", "stills": "python _engine/make.py stills {ep}" },
-  "needs": { "programs": ["ffmpeg", "ffprobe", "powershell"] }
+  "commands": { "frame": "python _engine/make.py frame {ep} {t}", "test": "python _engine/make.py test {ep}", "stills": "python _engine/make.py stills {ep}", "voice": "python _engine/make.py voice {ep}", "final": "python _engine/make.py final {ep}", "deliver": "python _engine/make.py deliver {ep}" },
+  "needs": { "programs": ["ffmpeg", "ffprobe"] }
 }

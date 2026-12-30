@@ -1,0 +1,5 @@
+[lint]
+select = ["E9", "F"]
+
+[lint.per-file-ignores]
+"tests/*" = ["F401", "F811", "F841"]

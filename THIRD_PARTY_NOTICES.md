@@ -1,15 +1,18 @@
-# Third-party notices
+# Avisos de terceros
 
-## qrcode-generator (`ui/vendor/qrcode.js`)
+Tsukuyomi es de Paolo Perini y se publica con licencia MIT (ver `LICENSE`). Usa trabajo de otras personas, que conserva
+su autoría y su licencia:
 
-QR Code Generator for JavaScript, version 2.0.4, by Kazuhiko Arase.
-Source: https://github.com/kazuhikoarase/qrcode-generator (file `js/dist/qrcode.js`, commit
-83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8). The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+## Video Studio (la base de la app)
+
+Tsukuyomi empezó como una copia de Video Studio 1.4.1, de Gabriel Vigioli
+(https://github.com/GabrielVigioli/video-studio, commit `a34a2bb`), y lo modifica: sin tienda, sin instalador de Windows,
+sin acceso desde el celular, con otra marca, otra estética y permisos por lista de lo permitido. Su licencia:
 
 ```
 MIT License
 
-Copyright (c) 2009 Kazuhiko Arase
+Copyright (c) 2026 Gabriel Vigioli
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -30,15 +33,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Fonts (`ui/player/fonts/`)
+## Tipografías (`ui/player/fonts/` y `ui/fonts/`)
 
-Latin subsets from Google Fonts, used by the player and the exported videos. Each is under the SIL Open Font License 1.1 (text below).
+Subconjuntos latinos de Google Fonts, que usan la app, el reproductor y los videos exportados. Todas con la SIL Open Font
+License 1.1 (texto abajo).
 
 - Montserrat: Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
 - Poppins: Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 - Bebas Neue: Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
 - Playfair Display: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display)
 - Inter: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+- IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" (https://github.com/IBM/plex)
+- Instrument Sans: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
 
 ```
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -107,16 +113,14 @@ SOFTWARE.
 
 ## three.js (`examples/starter/engine/_engine/three/`)
 
-MIT License, Copyright © 2010-2026 three.js authors. The full text is in that folder's `LICENSE`.
+MIT License, Copyright © 2010-2026 three.js authors. El texto completo está en el `LICENSE` de esa carpeta.
 
-## Skills from the in-app store (`skills/catalog.json`)
+## Skills del catálogo de la app (`skills/catalog.json`)
 
-The store does not ship these skills: it downloads each one, on the user's click, from its own repository at the
-commit pinned in the catalog, and shows its licence next to it. Only skills under licences that allow reuse (MIT,
-Apache-2.0) are listed.
+La app no trae estas skills: baja cada una, cuando la persona hace clic, desde su propio repositorio, en el commit fijado
+en el catálogo, y muestra su licencia al lado. Solo hay skills con licencias que permiten reusarlas (MIT, Apache-2.0).
 
-## Ideas, not code
+## Ideas, no código
 
-The layered project with hand edits kept apart from what the AI writes, the live player and the export that draws the
-same page frame by frame were designed after studying OpenFilm (MIT) and HyperFrames (Apache-2.0). No code was copied
-from either project.
+Video Studio diseñó su proyecto por capas, el reproductor en vivo y la exportación cuadro por cuadro después de estudiar
+OpenFilm (MIT) y HyperFrames (Apache-2.0). No se copió código de ninguno de los dos.

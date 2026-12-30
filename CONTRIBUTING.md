@@ -1,72 +1,53 @@
-# Contributing to Video Studio
+# Cómo contribuir
 
-Thanks for helping. Bug reports, ideas and pull requests are all welcome.
+Gracias por querer sumar. Los cambios entran por pull request desde un fork, y los aprueba el dueño del repositorio.
 
-## Report a bug or ask for a feature
+## Pasos
 
-Open an [issue](https://github.com/GabrielVigioli/video-studio/issues/new/choose) and pick a form. For a bug, the steps to repeat it and the log matter most.
+1. Si es algo grande, abrí primero un [issue](https://github.com/PaoloPerini244/tsukuyomi/issues/new/choose) para acordarlo.
+2. Hacé un fork, cloná tu copia y creá una rama: `git switch -c feat/mi-cambio`.
+3. Instalá con `./install.sh` y abrí la app con `./start.sh --browser`.
+4. Hacé el cambio con su test.
+5. Corré los controles de abajo.
+6. Abrí el PR contra `main`. Hacen falta los dos controles en verde (`Revisión` y `Tests`) y una aprobación. La primera vez, el CI espera a que el dueño lo habilite.
 
-Before you paste a log or a screenshot, remove tokens, keys and anything personal.
+## Lo que no se sube nunca
 
-Found a security problem? Do not open a public issue: see [SECURITY.md](SECURITY.md).
+- Recursos de Roblox (modelos, mallas, lugares), aunque sean gratis o tuyos.
+- Claves, tokens ni archivos de cuentas.
+- Videos ni audios.
+- Archivos de más de 10 MB.
 
-## Run it from source
+El CI los busca en todos los commits de la rama: si uno se coló, hay que sacarlo también del historial.
 
-You need Python 3.12+, Claude Code, ffmpeg and yt-dlp. [docs/install.md](docs/install.md) has the commands for each system.
+## Controles
 
-Windows:
-
-```powershell
-git clone https://github.com/GabrielVigioli/video-studio.git
-cd video-studio
-start.cmd
+```bash
+python3 scripts/revisar_archivos.py      # archivos prohibidos
+uvx ruff check .                         # estilo de Python
+.venv/bin/python scripts/tests.py        # todos los tests (piden ffmpeg y Node)
+.venv/bin/python scripts/tests.py test_permissions test_theme   # solo algunos
 ```
 
-macOS and Linux: `./install.sh`, then `./start.sh`.
+## Dónde está cada cosa
 
-`python app.py --browser` opens it in your browser instead of the app window. Set `SS_PORT` to use another port.
+| Carpeta | Qué tiene |
+| --- | --- |
+| `app.py` | Arranca el servidor local y la ventana |
+| `studio/` | El código Python, un tema por archivo (`sessions.py`: conversaciones y permisos; `routes.py`: rutas; `channels.py`: canales y motores) |
+| `ui/` | La interfaz: HTML, CSS y JavaScript, sin compilación. Los colores están en `ui/theme.css` |
+| `ui/lang/` | Las traducciones |
+| `examples/` | El canal de ejemplo y los estilos incluidos |
+| `skills/` | Skills de Claude Code |
+| `scripts/` | Los controles y el corredor de tests |
+| `tests/` | Un script por tema; cada uno se corre solo |
 
-## Before you open a pull request
+## Reglas del código
 
-1. Run the tests. They work on temp folders, never on your channels:
+- El servidor usa solo la biblioteca estándar de Python. Una dependencia nueva se conversa antes.
+- Los textos de la interfaz nacieron en portugués y son la clave de las traducciones: un texto nuevo se escribe en portugués y se suma a `ui/lang/es.js` y `ui/lang/en.js`.
+- Colores solo con las variables de `ui/theme.css`, de día y de noche, con contraste AA (`tests/test_theme.py`).
+- Un permiso nuevo para Claude va en la lista de `channel_allows` (`studio/sessions.py`) y con su caso en `tests/test_permissions.py`.
+- Commits en español con prefijo: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
 
-   ```powershell
-   python installer/smoke.py
-   ```
-
-   It runs every test on a clean copy and starts the app once. One test alone: `python tests/test_routes.py`.
-
-2. Keep the pull request to one change. A small pull request gets reviewed fast.
-3. For a big change or a new dependency, open an issue first so we agree on the idea before you write the code.
-
-## How the code is laid out
-
-| Folder | What is in it |
-|---|---|
-| `app.py` | starts the server and the window; the list of modules is at the top |
-| `studio/` | the app's Python code, one topic per file |
-| `ui/` | the interface: plain HTML, CSS and JavaScript |
-| `tests/` | the tests |
-| `examples/` | the example channel and the free styles |
-| `skills/` | Claude Code skills |
-| `installer/` | the Windows installer and the full check |
-| `tools/` | small developer scripts |
-
-- A new HTTP route is one function in `studio/routes.py` plus one `expect(...)` line in `tests/test_routes.py`.
-- The UI is static files in `ui/`, with no build step. Reload the window to see a change; restart `app.py` only for backend changes.
-- UI text is written in Portuguese in the code. Add the English and Spanish text to `ui/lang/en.js` and `ui/lang/es.js`. `{}` stands for a value.
-- The Windows installer is `installer/ShortsStudio.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)). Build it with `ISCC installer\ShortsStudio.iss`; the exe lands in `installer/Output/`.
-- `python tools/make_icon.py` rebuilds the app icon.
-- Engines are separate from the app. To add your own, read [docs/engines.md](docs/engines.md).
-
-## What not to commit
-
-Channels, episodes, videos, keys and tokens (`youtube.json`, `remote.json`) stay out of git. Check `git status` before you commit.
-
-## Other systems
-
-The app is made and tested on Windows. macOS and Linux have an installer (`install.sh`) but still need testing on real PCs: reports and fixes are welcome.
-
-## Licence
-
-By contributing, you agree that your work is released under the [MIT licence](LICENSE).
+Al participar aceptás el [código de conducta](CODE_OF_CONDUCT.md) y que tu aporte se publique con la [licencia MIT](LICENSE).

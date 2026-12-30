@@ -829,10 +829,8 @@ window.Simple = (() => {
   get('/api/export').then(l => l.forEach(e => onExport(e, true))).catch(() => {});
   function doneDialog(e) {
     const d = dialog('Vídeo exportado', `<div class="sm-dlg-b sm-exp"><div class="sm-exp-done"><video src="${esc(e.url)}" controls playsinline></video>
-      <div class="sm-exp-acts"><button class="primary" data-x="phone">Mandar para o celular</button>
-        <button data-x="folder">Mostrar na pasta</button><button data-x="copy">Copiar texto do post</button></div>
-      <div class="sm-qr" hidden></div></div></div>`, 'sm-exp-dlg');
-    const box = d.querySelector('.sm-exp-done'), name = e.mp4.split(/[\\/]/).pop();
+      <div class="sm-exp-acts"><button class="primary" data-x="folder">Mostrar na pasta</button><button data-x="copy">Copiar texto do post</button></div></div></div>`, 'sm-exp-dlg');
+    const box = d.querySelector('.sm-exp-done');
     box.onclick = guard(async ev => {
       const x = ev.target.closest('[data-x]')?.dataset.x;
       if (x === 'folder') await call('/api/reveal', { p: e.mp4 });
@@ -840,15 +838,6 @@ window.Simple = (() => {
         const post = V?.slug === e.slug ? V.post : (await get(`/api/project?ch=${enc(e.ch)}&slug=${enc(e.slug)}`)).post;
         if (!post) return say('Este vídeo ainda não tem texto de post.', true);
         await navigator.clipboard.writeText(post); say('Texto do post copiado');
-      }
-      if (x === 'phone') {
-        const j = await call('/api/share', { ch: e.ch, slug: e.slug, name }), qr = qrcode(0, 'M');
-        qr.addData(j.url); qr.make();
-        const mins = Math.max(1, Math.round((j.until * 1000 - Date.now()) / 60000));
-        const el = box.querySelector('.sm-qr'); el.hidden = false;
-        el.innerHTML = `${qr.createSvgTag({ cellSize: 5, margin: 3, scalable: true })}<div><strong>Aponte a câmera do celular</strong>
-          <p class="sm-hint">O celular precisa estar no mesmo Wi-Fi deste computador. O link para de funcionar em ${mins} minutos.</p>
-          <code>${esc(j.url)}</code></div>`;
       }
     });
   }
@@ -892,7 +881,7 @@ window.Simple = (() => {
         <form class="sm-from" novalidate>
           <p class="sm-hint">Também vale o link do Google Maps, o cardápio ou uma pasta com o logo e as fotos.</p>
           <label class="sm-field"><span>Links e pastas <small>um por linha</small></span>
-            <textarea name="sources" rows="6" spellcheck="false" placeholder="padariasol.com.br&#10;@padariasol&#10;C:\\Users\\voce\\Desktop\\Fotos da padaria"></textarea></label>
+            <textarea name="sources" rows="6" spellcheck="false" placeholder="minegocio.com&#10;@minegocio&#10;/Users/ana/Desktop/Fotos"></textarea></label>
           <p class="sm-hint">Para colar o caminho de uma pasta: clique nela com o botão direito e escolha Copiar como caminho.</p>
           <p class="sm-err" role="alert"></p>
           <div class="sm-go"><button class="primary" type="submit">Criar marca</button></div></form></div>

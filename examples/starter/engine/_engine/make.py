@@ -17,7 +17,7 @@ The pictures come from <episode>/scenes.json, one 3D scene per beat number (a be
 Presets live in _engine/scene.html (P.globe, P.orbit, P.objects, P.title); add new ones there.
 Rendering opens scene.html in Microsoft Edge without a window (Playwright) and pipes every frame to ffmpeg.
 
-Outputs follow the Video Studio layout: out/vo.wav, out/stills/*.png, out/test_v*.mp4, out/final_v*.mp4,
+Outputs follow the Tsukuyomi layout: out/vo.wav, out/stills/*.png, out/test_v*.mp4, out/final_v*.mp4,
 entrega/<episode>.mp4 + ENTREGA.txt, and out/timeline.json (beats, words, shots, stills) for the app's Review timeline.
 Every test/final video also gets a sidecar out/<same name>.json: that render's timeline plus "script", "stills" and "checks".
 The voice is Windows' own speech (SAPI): free, offline, exact word times. Set SS_VOICE to a name from `voices` and SS_RATE (-10..10).

@@ -82,7 +82,7 @@ def env(ch_id, base):
     """A copy of base for one session. Provider keys are dropped from every session (a key only reaches its own
     provider, as the auth token). A claude channel keeps the user's own routing (a company proxy), unless it points at
     one of the providers here: then the Claude login would go to DeepSeek or OpenRouter, so it is dropped."""
-    e = {k: v for k, v in base.items() if k not in KEYS}
+    e = {k: v for k, v in base.items() if k not in KEYS and k != "ANTHROPIC_API_KEY"}  # that key is billed apart: the session uses the plan's login
     p = get(ch_id)
     if native(p): raise RuntimeError(config.L(f"{PROVIDERS[p]['label']} não roda no Claude Code.", f"{PROVIDERS[p]['label']} does not run in Claude Code.",
                                               f"{PROVIDERS[p]['label']} no funciona en Claude Code."))

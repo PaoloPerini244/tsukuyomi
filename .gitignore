@@ -7,8 +7,6 @@ videos/
 .superpowers/
 channels.json
 prefs.json
-installer/Output/
-remote.json
 exports/
 youtube.json
 instagram.json
@@ -29,7 +27,6 @@ start.sh
 # local tools and private packs
 node_modules/
 .wrangler/
-/viral_engines/
 /.channels-*.tmp
 /.engine-install*.json
 /.engine-install*.tmp
@@ -37,13 +34,11 @@ node_modules/
 .ss-install-*/
 *.ssengine
 
-# commerce: its code and tests are tracked, its packs and data are not
-/commerce/private/
-/commerce/dist/
-/commerce/supabase/.temp/
-/commerce/supabase/.branches/
-/commerce/**/*.zip
-/commerce/**/*.ssengine
-/commerce/**/*.db
-/commerce/**/*.sqlite
-/commerce/**/*.sqlite-*
+# recursos que no se publican nunca (los frena scripts/revisar_archivos.py)
+*.rbxm
+*.rbxmx
+*.rbxl
+*.rbxlx
+*.mp4
+*.mov
+*.webm

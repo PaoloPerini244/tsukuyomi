@@ -22,7 +22,7 @@ SAMPLE = ("sample/script_v1.md", "sample/scenes.json")
 
 SKILL = """---
 name: {skill}
-description: Use when the user wants a Short on the "{name}" channel of Video Studio ({about}), or works on an episode in its folder.
+description: Use when the user wants a Short on the "{name}" channel of Tsukuyomi ({about}), or works on an episode in its folder.
 ---
 
 # {name}

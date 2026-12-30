@@ -12,8 +12,8 @@ Claude Code skills used to make the channel's videos. Each folder is one skill.
 Copy a skill folder into your Claude Code skills folder:
 
 ```
-git clone https://github.com/GabrielVigioli/video-studio.git
-cp -r video-studio/skills/shorts-rules video-studio/skills/dub ~/.claude/skills/
+git clone https://github.com/PaoloPerini244/tsukuyomi.git
+cp -r tsukuyomi/skills/shorts-rules tsukuyomi/skills/dub ~/.claude/skills/
 ```
 
 Claude Code picks them up in the next session. The `dub` skill needs `ffmpeg` and

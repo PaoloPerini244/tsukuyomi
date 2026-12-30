@@ -12,7 +12,6 @@ def newest(paths):
 
 def scan(ch):
     """[(slug, episode folder, [delivered files])], read from the channel's own folders."""
-    if ch.get("layout") != "generic": return config.my_channels.scan(ch)
     out = []
     for d in sorted(glob.glob(os.path.join(ch["cwd"], ch.get("eps", ""), "*"))):  # "eps": episodes in a subfolder of the channel root
         if os.path.isdir(d) and not os.path.basename(d).startswith("_"):  # _style, _engine... are not episodes
@@ -41,13 +40,11 @@ def collect(ch, slug, files):
 def status(ch, slug, folder):
     """Where an episode is: stages done (outputs on disk or gates in episode.json) and the next one."""
     g = lambda *p: [os.path.basename(f) for f in glob.glob(os.path.join(*p))]
-    if ch.get("layout") == "generic":
-        o, e, live = os.path.join(folder, "out"), os.path.join(folder, "entrega"), None
-        fin = g(e, "*.mp4")
-        has = {"script": g(folder, "script_v*.md"), "voice": g(o, "vo*.wav"), "stills": g(o, "stills", "*.png"),
-               "test": g(o, "test_v*.mp4"), "test2": [f for f in g(o, "test_v*.mp4") if not f.startswith("test_v1")],
-               "final": g(o, "final_v*.mp4") + fin, "deliver": fin}
-    else: has, live = config.my_channels.has(ch, slug, folder)
+    o, e, live = os.path.join(folder, "out"), os.path.join(folder, "entrega"), None
+    fin = g(e, "*.mp4")
+    has = {"script": g(folder, "script_v*.md"), "voice": g(o, "vo*.wav"), "stills": g(o, "stills", "*.png"),
+           "test": g(o, "test_v*.mp4"), "test2": [f for f in g(o, "test_v*.mp4") if not f.startswith("test_v1")],
+           "final": g(o, "final_v*.mp4") + fin, "deliver": fin}
     try:
         with open(os.path.join(folder, "episode.json"), encoding="utf-8") as f: meta = json.load(f)
     except (OSError, ValueError): meta = {}
@@ -71,12 +68,10 @@ def assets(ch, slug, folder):
         return [{"name": os.path.basename(f), "path": f, "url": "/file?p=" + quote(f) + "&v=%d" % os.path.getmtime(f), "at": os.path.getmtime(f), "size": os.path.getsize(f)}  # v: a still re-rendered under its own name must not show the browser's cached old picture
                 for f in sorted(fs, key=lambda f: (os.path.getmtime(f), f))]  # the name breaks a date tie: v1 before v2
     J = os.path.join
-    if ch.get("layout") == "generic":
-        o = J(folder, "out")
-        g = {"script": files(J(folder, "script_v*.md")), "voice": files(J(o, "vo*.wav"), J(o, "stems", "voice*.wav")),
-             "sfx": files(J(o, "stem_sfx*.wav"), J(o, "stems", "sfx*.wav")), "music": files(J(o, "stem_music*.wav"), J(o, "stems", "music*.wav")), "credit": files(J(o, "music_credit.txt")), "mix": files(J(o, "mix*.wav")),
-             "stills": files(J(o, "stills", "*.png"))[-24:], "video": files(J(o, "*.mp4"), J(folder, "entrega", "*.mp4"))}
-    else: g = config.my_channels.groups(ch, slug, folder, files)
+    o = J(folder, "out")
+    g = {"script": files(J(folder, "script_v*.md")), "voice": files(J(o, "vo*.wav"), J(o, "stems", "voice*.wav")),
+         "sfx": files(J(o, "stem_sfx*.wav"), J(o, "stems", "sfx*.wav")), "music": files(J(o, "stem_music*.wav"), J(o, "stems", "music*.wav")), "credit": files(J(o, "music_credit.txt")), "mix": files(J(o, "mix*.wav")),
+         "stills": files(J(o, "stills", "*.png"))[-24:], "video": files(J(o, "*.mp4"), J(folder, "entrega", "*.mp4"))}
     g["stills"] = [f for f in g.get("stills", []) if "sheet" not in f["name"].lower()]  # loose frames only: contact sheets are hard to judge (user)
     g["stills"] = editor.current_round(g["stills"], editor.load_stills(editor.notes_home(folder, config.LOGS, ch["id"], slug)))  # redo stills leave once the new round lands
     out = {k: {"tries": g.get(k, [])} for k, _ in ASSETS}
@@ -89,9 +84,7 @@ def assets(ch, slug, folder):
 def info(ch, slug, folder):
     """{title, desc} for YouTube, from the pipeline's own files, or None."""
     J = os.path.join
-    if ch.get("layout") == "generic":
-        srcs = [J(folder, "entrega", "ENTREGA.txt"), newest(glob.glob(J(folder, "script_v*.md")))]
-    else: srcs = config.my_channels.info_srcs(ch, slug, folder)
+    srcs = [J(folder, "entrega", "ENTREGA.txt"), newest(glob.glob(J(folder, "script_v*.md")))]
     for p in filter(None, srcs):
         try:
             with open(p, encoding="utf-8") as f: txt = f.read()
@@ -118,7 +111,7 @@ def readable(path):
     """Only channel folders, the SFX library and the deliveries are served to the UI."""
     real = os.path.realpath(path)
     generic = [c["cwd"] for c in config.CHANNELS if c.get("layout") == "generic"]
-    roots = [os.path.realpath(r) for r in [*generic, *(config.my_channels.roots() if config.my_channels else []), config.SFX, config.ENTREGAS, os.path.join(config.LOGS, "editor"), os.path.join(config.LOGS, "library")]]
+    roots = [os.path.realpath(r) for r in [*generic, config.SFX, config.ENTREGAS, os.path.join(config.LOGS, "editor"), os.path.join(config.LOGS, "library")]]
     return os.path.isfile(real) and not SECRET.search(os.path.basename(real)) and any(real.startswith(r + os.sep) for r in roots)
 
 
@@ -163,13 +156,9 @@ def yt_upload_job(c, slug, path, title, desc, privacy, pa, tags=()):
             try: youtube.thumbnail(c["id"], vid, th); rec["thumb"] = True
             except youtube.YTError as e: rec["thumb_error"] = str(e)  # the video is up; the page says why the thumbnail is not
         set_youtube(c, slug, rec)
-        auto = UPLOADS.pop(k, {}).get("auto")
-        if auto and config.REMOTE and config.REMOTE.get("ntfy"):
-            config.ntfy(config.REMOTE["ntfy"], config.L(f"{c['name']}: {title} agendado para {pa}", f"{c['name']}: {title} scheduled for {pa}", f"{c['name']}: {title} programado para {pa}"), "default")
+        UPLOADS.pop(k, None)
     except Exception as e:  # noqa: BLE001 - the page shows it; nothing else would
         UPLOADS[k].update(running=False, error=str(e) or type(e).__name__)
-        if UPLOADS[k].get("auto") and config.REMOTE and config.REMOTE.get("ntfy"):
-            config.ntfy(config.REMOTE["ntfy"], config.L(f"{c['name']}: não postou {slug}: ", f"{c['name']}: did not post {slug}: ", f"{c['name']}: no publicó {slug}: ") + UPLOADS[k]["error"][:200])
 
 
 def set_youtube(ch, slug, rec):

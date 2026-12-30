@@ -1,67 +1,43 @@
-name: Bug report
-description: Something does not work as it should
+name: Algo no anda
+description: Un error de la app
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "Before you paste a log or a screenshot, remove tokens, keys and anything personal. For a security problem, do not use this form; see SECURITY.md."
+      value: "Antes de pegar un registro o una captura, sacá claves y datos personales. Si es un problema de seguridad, no uses este formulario: mirá SECURITY.md."
   - type: textarea
-    id: what
+    id: que
     attributes:
-      label: What happened?
-      description: What you did, what you expected and what you got.
+      label: Qué pasó
+      description: Qué hiciste, qué esperabas y qué salió.
     validations:
       required: true
   - type: textarea
-    id: steps
+    id: pasos
     attributes:
-      label: Steps to repeat it
+      label: Pasos para repetirlo
       placeholder: |
-        1. Open ...
-        2. Click ...
-        3. See ...
+        1. Abrir…
+        2. Hacer clic en…
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Video Studio version
-      description: The release you downloaded, or the commit if you run from source.
-      placeholder: v1.2.1
-    validations:
-      required: true
-  - type: dropdown
-    id: install
-    attributes:
-      label: How did you install it?
-      options:
-        - VideoStudioSetup.exe
-        - By hand (git clone + start.cmd)
+      label: Versión o commit
+      placeholder: "0.1.0"
     validations:
       required: true
   - type: input
-    id: windows
+    id: sistema
     attributes:
-      label: Windows version
-      placeholder: Windows 11 24H2
-  - type: dropdown
-    id: where
-    attributes:
-      label: Where is the problem?
-      options:
-        - Setup / install
-        - Connect to Claude
-        - Episodes / chat
-        - Review / timeline
-        - New channel
-        - Example channel (Starter 3D)
-        - YouTube / posting
-        - Analytics / Ideas
-        - Phone access
-        - Other
+      label: Sistema
+      placeholder: macOS 26, Ubuntu 24.04…
+    validations:
+      required: true
   - type: textarea
-    id: log
+    id: registro
     attributes:
-      label: Log
-      description: The last lines of the newest file in the app's `logs` folder (`logs\install.log` for a setup problem).
+      label: Registro
+      description: Lo último de logs/app.log, sin claves.
       render: text

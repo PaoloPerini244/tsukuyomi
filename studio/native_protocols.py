@@ -14,7 +14,7 @@ over several files is asked file by file (one no refuses it all), a delete is as
 import difflib, os
 from config import L
 
-CLIENT = {"name": "video_studio", "title": "Video Studio", "version": "1.0"}
+CLIENT = {"name": "video_studio", "title": "Tsukuyomi", "version": "1.0"}
 
 
 def _d(x): return x if isinstance(x, dict) else {}

@@ -58,15 +58,15 @@ def queue_tick():
             topic = got[0]
             s = sessions.conv(cid, "new"); s.new_at = time.time()
         if mode_get(cid)["mode"] == "auto":
-            s.say(config.L(f"Episódio novo da fila do Video Studio, sobre: {topic}\nModo automático: siga a skill do canal do começo até a entrega, sem parar e sem me perguntar nada.",
-                    f"New episode from the Video Studio queue, about: {topic}\nAutomatic mode: follow the channel's skill from start to delivery, without stopping or asking me anything.",
-                    f"Episodio nuevo de la cola de Video Studio, sobre: {topic}\nModo automático: sigue la skill del canal de principio a entrega, sin parar ni preguntarme nada."))
+            s.say(config.L(f"Episódio novo da fila do Tsukuyomi, sobre: {topic}\nModo automático: siga a skill do canal do começo até a entrega, sem parar e sem me perguntar nada.",
+                    f"New episode from the Tsukuyomi queue, about: {topic}\nAutomatic mode: follow the channel's skill from start to delivery, without stopping or asking me anything.",
+                    f"Episodio nuevo de la cola de Tsukuyomi, sobre: {topic}\nModo automático: sigue la skill del canal de principio a entrega, sin parar ni preguntarme nada."))
             continue
-        s.say(config.L(f"Episódio novo da fila do Video Studio, sobre: {topic}\nSiga a skill do canal: crie a pasta do episódio, escolha você o melhor ângulo, "
+        s.say(config.L(f"Episódio novo da fila do Tsukuyomi, sobre: {topic}\nSiga a skill do canal: crie a pasta do episódio, escolha você o melhor ângulo, "
                 "escreva o roteiro e pare no portão do roteiro para eu aprovar. Não me pergunte nada antes disso.",
-                f"New episode from the Video Studio queue, about: {topic}\nFollow the channel's skill: make the episode folder, pick the best angle yourself, "
+                f"New episode from the Tsukuyomi queue, about: {topic}\nFollow the channel's skill: make the episode folder, pick the best angle yourself, "
                 "write the script and stop at the script gate for my OK. Do not ask me anything before that.",
-                f"Episodio nuevo de la cola de Video Studio, sobre: {topic}\nSigue la skill del canal: crea la carpeta del episodio, elige tú el mejor ángulo, "
+                f"Episodio nuevo de la cola de Tsukuyomi, sobre: {topic}\nSigue la skill del canal: crea la carpeta del episodio, elige tú el mejor ángulo, "
                 "escribe el guion y detente en la puerta del guion para mi OK. No me preguntes nada antes de eso."))
 
 
@@ -149,12 +149,12 @@ def auto_post_tick():
 
 
 AUTO_MSG = {  # added to an episode conversation's system prompt in mixed and auto channels
-    "mixed": ("Este canal está no modo Misto do Video Studio: só o roteiro espera o OK do usuário. Depois desse OK, siga sozinho até a entrega, sem perguntar nada: ",
-              "This channel is in Video Studio's Mixed mode: only the script waits for the user's OK. After that OK, carry on alone to the delivery without asking anything: ",
-              "Este canal está en el modo Mixto de Video Studio: solo el guion espera el OK del usuario. Después de ese OK, sigue solo hasta la entrega sin preguntar nada: "),
-    "auto": ("Este canal está no modo Automático do Video Studio: nenhuma etapa espera o usuário e ele não responde perguntas. Escolha você o ângulo, aprove você mesmo o roteiro e siga até a entrega: ",
-             "This channel is in Video Studio's Automatic mode: no step waits for the user and nobody answers questions. Pick the angle yourself, approve the script yourself and carry on to the delivery: ",
-             "Este canal está en el modo Automático de Video Studio: ninguna etapa espera al usuario y nadie responde preguntas. Elige tú el ángulo, aprueba tú mismo el guion y sigue hasta la entrega: "),
+    "mixed": ("Este canal está no modo Misto do Tsukuyomi: só o roteiro espera o OK do usuário. Depois desse OK, siga sozinho até a entrega, sem perguntar nada: ",
+              "This channel is in Tsukuyomi's Mixed mode: only the script waits for the user's OK. After that OK, carry on alone to the delivery without asking anything: ",
+              "Este canal está en el modo Mixto de Tsukuyomi: solo el guion espera el OK del usuario. Después de ese OK, sigue solo hasta la entrega sin preguntar nada: "),
+    "auto": ("Este canal está no modo Automático do Tsukuyomi: nenhuma etapa espera o usuário e ele não responde perguntas. Escolha você o ângulo, aprove você mesmo o roteiro e siga até a entrega: ",
+             "This channel is in Tsukuyomi's Automatic mode: no step waits for the user and nobody answers questions. Pick the angle yourself, approve the script yourself and carry on to the delivery: ",
+             "Este canal está en el modo Automático de Tsukuyomi: ninguna etapa espera al usuario y nadie responde preguntas. Elige tú el ángulo, aprueba tú mismo el guion y sigue hasta la entrega: "),
 }
 
 
@@ -190,14 +190,14 @@ def skills(*names):
 
 def style_msg(c):
     """First message of a new channel's style conversation; its cwd is the channel root."""
-    models, rules = skills(*getattr(config.my_channels, "MODEL_SKILLS", ())), skills("shorts-quality", "render-farm")
+    models, rules = skills(), skills("shorts-quality", "render-farm")
     skill = os.path.join(config.SKILLS, c['skill'], 'SKILL.md')
     lay = ("<slug>\\script_v*.md (## TITLE, ## DESCRIPTION), <slug>\\episode.json, out\\vo*.wav, out\\stills\\*.png, "
            "out\\test_v*.mp4, out\\final_v*.mp4, out\\timeline.json (beats, words, shots for the Review timeline), entrega\\*.mp4, entrega\\ENTREGA.txt; "
            "for the Review tab: next to each out\\test_vN.mp4 / final_vN.mp4 a sidecar out\\test_vN.json (that render's beats, words, shots, "
            "sfx, stills with t and shot, checks; the format is in the example engine's README), and engine.json in this folder with "
            "\"commands\" (frame <ep> <t> printing the png path last, test, stills) and \"needs\" ({\"programs\": [...], \"env\": [API key names, never their values]}), as in the example engine.json")
-    pt = (f'Você está criando um canal novo no Video Studio: "{c["name"]}". Esta pasta é a raiz do canal; cada episódio vai depois em <slug>\\.\n'
+    pt = (f'Você está criando um canal novo no Tsukuyomi: "{c["name"]}". Esta pasta é a raiz do canal; cada episódio vai depois em <slug>\\.\n'
           "1. Leia _style\\brief.md e _style\\refs.txt.\n"
           "2. Se houver referências: links do YouTube, baixe com yt-dlp em _style\\refs\\ (link de canal: os ~8 Shorts mais vistos, ou os mais novos; diga quais). "
           "Caminhos locais (mp4 ou pasta): leia no lugar, nunca copie. Antes de downloads grandes ou de qualquer coisa que gaste créditos, me pergunte.\n"
@@ -212,7 +212,7 @@ def style_msg(c):
           + (f", no modelo das skills {' e '.join(models)} (leia)" if models else f", no modelo do engine de exemplo em {config.EXAMPLE} (leia o README, a skill e _engine\\make.py)")
           + (f", copiando para dentro dela as regras de {' e '.join(rules)} que valem para o canal (o canal tem que funcionar num PC sem essas skills; nada de caminhos deste PC)" if rules else ", sem caminhos deste PC")
           + f", com o layout de pastas que o app lê: {lay}.")
-    en = (f'You are creating a new channel in Video Studio: "{c["name"]}". This folder is the channel root; each episode goes in <slug>\\ later.\n'
+    en = (f'You are creating a new channel in Tsukuyomi: "{c["name"]}". This folder is the channel root; each episode goes in <slug>\\ later.\n'
           "1. Read _style\\brief.md and _style\\refs.txt.\n"
           "2. If there are references: YouTube links, download them with yt-dlp into _style\\refs\\ (a channel link: its ~8 most viewed Shorts, or the newest; say which). "
           "Local paths (mp4 or folder): read them in place, never copy. Before big downloads or anything that spends credits, ask me.\n"
@@ -227,7 +227,7 @@ def style_msg(c):
           + (f", modeled on the skills {' and '.join(models)} (read them)" if models else f", modeled on the example engine in {config.EXAMPLE} (read its README, skill and _engine\\make.py)")
           + (f", copying into it the rules of {' and '.join(rules)} that apply to the channel (the channel must work on a PC without those skills; no paths of this PC)" if rules else ", with no paths of this PC")
           + f", with the folder layout the app reads: {lay}.")
-    es = (f'Estás creando un canal nuevo en Video Studio: "{c["name"]}". Esta carpeta es la raíz del canal; cada episodio va después en <slug>\\.\n'
+    es = (f'Estás creando un canal nuevo en Tsukuyomi: "{c["name"]}". Esta carpeta es la raíz del canal; cada episodio va después en <slug>\\.\n'
           "1. Lee _style\\brief.md y _style\\refs.txt.\n"
           "2. Si hay referencias: enlaces de YouTube, descárgalos con yt-dlp en _style\\refs\\ (enlace de canal: sus ~8 Shorts más vistos, o los más nuevos; di cuáles). "
           "Rutas locales (mp4 o carpeta): léelas en su lugar, nunca copies. Antes de descargas grandes o de cualquier cosa que gaste créditos, pregúntame.\n"

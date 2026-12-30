@@ -1,6 +1,6 @@
 ---
 name: starter-video
-description: Use when the user wants a Short on the Starter 3D channel of Video Studio (a narrated explainer with real-time 3D scenes made with three.js, big captions, a free voice and ffmpeg), or works on an episode in its folder.
+description: Use when the user wants a Short on the Starter 3D channel of Tsukuyomi (a narrated explainer with real-time 3D scenes made with three.js, big captions, a free voice and ffmpeg), or works on an episode in its folder.
 ---
 
 # Starter 3D channel

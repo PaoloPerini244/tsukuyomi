@@ -2,11 +2,10 @@
 
 It imports no module that reads it (episodes, sessions, routes...), so every one of them can.
 """
-import editor, system
-import urllib.request
-import ipaddress, json, os, re
+import editor
+import json, os, re
 
-VERSION = "1.4.1"  # the installer's AppVer says the same (test_support.py checks)
+VERSION = "0.1.0"  # Tsukuyomi's own numbering; it started from video-studio 1.4.1
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, "ui")
 LOGS = os.path.join(ROOT, "logs")
@@ -17,16 +16,6 @@ VIDEOS = os.path.join(ROOT, "videos")  # one folder per channel, its episodes in
 SFX = next((d for d in (os.path.join(VIDEOS, "SFX"), os.path.join(DESK, "SFX")) if os.path.isdir(d)), os.path.join(VIDEOS, "SFX"))  # sound effects library
 editor.SFX_DIR = SFX  # cue urls in the Editor timeline point into the same library /file serves
 PORT = int(os.environ.get("SS_PORT", 8765))
-STORE_URL = os.environ.get("SS_STORE_URL", "https://videostudio-engines.pages.dev").rstrip("/")  # the engine store's site, opened by the Marketplace page. Empty: the page hides the links
-if not re.fullmatch(r"https://[a-z0-9.-]+|http://127\.0\.0\.1:\d+", STORE_URL): STORE_URL = ""  # an origin only; http is for local tests
-# phone access: remote.json ({"token", "ntfy"}, made by `python app.py --remote`) turns it on; user data, kept out of git.
-# Only Tailscale addresses get in (WireGuard-encrypted, no open router port), and only with the token; this PC needs neither.
-REMOTE_FILE = os.path.join(ROOT, "remote.json")
-TAILNET = ipaddress.ip_network("100.64.0.0/10")
-try:
-    with open(REMOTE_FILE, encoding="utf-8") as f: REMOTE = json.load(f)
-except (OSError, ValueError): REMOTE = None
-
 # A channel: {"id", "name", "mono" (two letters for its tile), "about", "skill" (the Claude Code skill that makes
 # its videos), "cwd" (its root folder), "layout"}. Channels made in the app ("+ New channel", "Import engine")
 # live in channels.json and use the layout "generic":
@@ -37,9 +26,7 @@ except (OSError, ValueError): REMOTE = None
 #   <cwd>/_style/                       the style study of a channel made from references
 #   <cwd>/_analytics/                   youtube.md/.json (the channel's YouTube numbers) and ANALISE.json (Claude's analysis, drawn as cards)
 #   <cwd>/_analytics/videos/<id>/       one video's numbers (video.json) and its own ANALISE.json, from its own conversation "<ch>:_an_<id>"
-try: import my_channels  # the author's own series with their older layouts; not part of the public repo
-except ImportError: my_channels = None
-CHANNELS = list(my_channels.CHANNELS) if my_channels else []
+CHANNELS = []
 CH = {c["id"]: c for c in CHANNELS}
 CHJSON = os.path.join(ROOT, "channels.json")  # the channels made in the app; user data, kept out of git like videos/
 SKILLS = os.path.join(os.path.expanduser("~"), ".claude", "skills")
@@ -48,7 +35,7 @@ EXAMPLE = os.path.join(ROOT, "examples", "starter")  # an engine pack as a folde
 LANGS = {"pt": "pt-BR", "en": "English", "es": "español"}  # UI language -> the language Claude speaks
 
 
-OS_LANG = system.ui_language()
+DEFAULT_LANG = "es"
 
 
 def load_prefs():
@@ -56,7 +43,7 @@ def load_prefs():
         with open(PREFS, encoding="utf-8") as f: p = json.load(f)
     except (OSError, ValueError): p = {}
     p = p if isinstance(p, dict) else {}
-    p.setdefault("lang", OS_LANG)  # nothing chosen yet: the language of the OS; the UI reads its language from here too
+    p.setdefault("lang", DEFAULT_LANG)  # nothing chosen yet: Spanish; the UI reads its language from here too
     return p
 
 
@@ -74,9 +61,9 @@ def save_prefs(body):
     return p
 
 
-KEYS = os.path.join(ROOT, "keys.json")  # API keys typed on the Configuração page, {NAME: value}; user data, kept out of git, packs and the installer
+KEYS = os.path.join(ROOT, "keys.json")  # API keys typed on the Configuração page, {NAME: value}; user data, kept out of git and packs
 KEY_NAME = re.compile(r"[A-Z][A-Z0-9_]{1,63}")
-NOT_KEY = re.compile(r"PATH\w*|COMSPEC|SYSTEMROOT|WINDIR|PYTHON\w*|USERPROFILE|HOME\w*|APPDATA|LOCALAPPDATA|TEMP|TMP|PROGRAM\w*|SS_\w+")  # never set from the UI
+NOT_KEY = re.compile(r"PATH\w*|COMSPEC|SYSTEMROOT|WINDIR|PYTHON\w*|USERPROFILE|HOME\w*|APPDATA|LOCALAPPDATA|TEMP|TMP|PROGRAM\w*|SS_\w+|ANTHROPIC_\w+")  # never set from the UI
 
 
 def load_keys():
@@ -144,9 +131,3 @@ STAGES = [
     ("clean", "Limpeza", False, "Apaga testes, frames e versões antigas."),
     ("retro", "Retro", True, "Um agente propõe melhorias nas skills. Você aprova cada trecho."),
 ]
-
-
-def ntfy(topic, msg, prio="high"):
-    """A note on the phone (the ntfy app, subscribed to the topic in remote.json)."""
-    try: urllib.request.urlopen(urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode(), headers={"Title": "Video Studio", "Priority": prio}), timeout=10)
-    except OSError: pass

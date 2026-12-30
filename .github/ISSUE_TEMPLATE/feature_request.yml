@@ -1,20 +1,14 @@
-name: Feature request
-description: Something the app should do
+name: Una idea
+description: Algo que le falta a la app
 labels: [enhancement]
 body:
   - type: textarea
-    id: problem
+    id: problema
     attributes:
-      label: What are you trying to do?
-      description: The problem in your own workflow, not the solution yet.
+      label: Qué querés hacer y hoy no podés
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
-      label: What would help?
-  - type: textarea
-    id: today
-    attributes:
-      label: How do you do it today?
-      description: Another tool, a manual step, or nothing.
+      label: Cómo te lo imaginás

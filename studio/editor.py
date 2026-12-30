@@ -461,8 +461,8 @@ REASONS_L = dict(zip(REASONS, zip(("Framing", "Light", "Character", "Object", "C
 def compose_stills(slug, rated, paths, L=lambda pt, en, es: pt):
     bad = [(n, v) for n, v in rated.items() if v["r"] == "bad"]
     ok = [n for n, v in rated.items() if v["r"] == "ok"]
-    lines = [L(f"Avaliação dos quadros soltos de {slug}, pelo Video Studio:", f"Review of the stills of {slug}, from Video Studio:",
-               f"Evaluación de los fotogramas sueltos de {slug}, desde Video Studio:")]
+    lines = [L(f"Avaliação dos quadros soltos de {slug}, pelo Tsukuyomi:", f"Review of the stills of {slug}, from Tsukuyomi:",
+               f"Evaluación de los fotogramas sueltos de {slug}, desde Tsukuyomi:")]
     if bad:
         lines.append(L(f"Refazer ({len(bad)}):", f"Redo ({len(bad)}):", f"Rehacer ({len(bad)}):"))
         for n, v in bad:

@@ -1,6 +1,6 @@
 # Starter 3D engine
 
-The example channel of Video Studio: narrated explainer Shorts with real-time 3D scenes, big captions and a free voice.
+The example channel of Tsukuyomi: narrated explainer Shorts with real-time 3D scenes, big captions and a free voice.
 
 - **Picture:** every beat is a 3D scene drawn with [three.js](https://threejs.org) (MIT, in `_engine/three/`). `_engine/scene.html` holds the
   scene presets; `make.py` opens it in Microsoft Edge without a window (Playwright) and pipes every frame to ffmpeg.
@@ -32,7 +32,7 @@ The example channel of Video Studio: narrated explainer Shorts with real-time 3D
   (default `en_US-lessac-medium`, about 60 MB) into `_engine/voices/`. It is then used automatically. `SS_TTS=sapi` forces Windows speech,
   `SS_TTS=piper` forces Piper. Piper has no word events, so its caption timing is estimated. `python _engine/make.py voices` lists both kinds.
 - **No music or sound effects** in this engine.
-- **Needs:** ffmpeg and ffprobe on PATH and `pip install playwright` (the Video Studio setup installs it). On Windows it drives the
+- **Needs:** ffmpeg and ffprobe on PATH and `pip install playwright` (the Tsukuyomi setup installs it). On Windows it drives the
   Edge already there (no browser download) and speaks with PowerShell; on macOS and Linux it uses Playwright's Chromium
   (`install.sh` downloads it) and Piper.
 

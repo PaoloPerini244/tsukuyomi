@@ -37,7 +37,7 @@ button.primary:not(:disabled) { box-shadow: inset 0 1px 0 #ffffff36, 0 1px 2px #
 #jump-list button[aria-current] { color: var(--accent); }
 #jump-list svg { margin-left: auto; color: var(--text-faint); }
 #jump-list button:focus-visible svg { color: var(--accent); }
-#wel-brand, #wel-market { display: inline-flex; align-items: center; gap: 8px; }
+#wel-brand { display: inline-flex; align-items: center; gap: 8px; }
 .head h1, .chat-head strong, .sec-h, .ed-head h2, .panel h3 { font-weight: 650; letter-spacing: -.018em; }
 .head h1 { font-size: 18px; flex-shrink: 0; max-width: 100%; }
 .head-title { flex: 1; }
@@ -89,7 +89,7 @@ button.primary:not(:disabled) { box-shadow: inset 0 1px 0 #ffffff36, 0 1px 2px #
   #side { gap: 2px; }
   #new-ch { margin-top: 6px; }
   #main, #chat { border-radius: var(--r-lg); }
-  #episodes, #entregas, #overview, #ideas, #market, #setup { padding: 20px 22px 24px; }
+  #episodes, #entregas, #overview, #ideas, #setup { padding: 20px 22px 24px; }
   .head { padding-inline: 22px 14px; height: 56px; }
 }
 @media (max-width: 1180px) {
@@ -169,13 +169,3 @@ button.primary:not(:disabled) { box-shadow: inset 0 1px 0 #ffffff36, 0 1px 2px #
   .head h1 { font-size: 16px; }
 }
 
-.engine-check { display:flex; align-items:center; gap:3px 16px; flex-wrap:wrap; font-size:var(--fs-sm); color:var(--text-dim); }
-#market .engine-check button.link, .engine-check button.link { min-height:24px; text-align:left; font-size:inherit; padding:0; color:inherit; white-space:normal; overflow-wrap:anywhere; }
-#market .engine-check button[hidden], .engine-check [hidden] { display:none; }
-.engine-check .ec-note { width:100%; overflow-wrap:anywhere; }
-.engine-check .ec-pc:not(.ec-ok) { color:var(--accent) !important; }
-.engine-check button.ec-ok { color:#81d7ab !important; }
-.engine-check button.link:hover { text-decoration:underline; }
-#market .engine-check .ec-install { margin-top:4px; }
-.engine-check .ec-err { margin:0; width:100%; overflow-wrap:anywhere; }
-@media(max-width:700px) { #market .engine-check button.link { min-height:36px; } }

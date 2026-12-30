@@ -2,19 +2,18 @@
 Run: python tests/test_support.py
 """
 import _path  # noqa: F401  first: it finds the app
-import getpass, io, json, os, re, tempfile, time
+import getpass, io, json, os, re, tempfile
 from types import SimpleNamespace
 from unittest.mock import patch
 import config, pcsetup, support
 
 
 def check_version():
-    with open(os.path.join(config.ROOT, "installer", "ShortsStudio.iss"), encoding="utf-8-sig") as f:
-        assert re.search(r'#define AppVer "(.+)"', f.read())[1] == config.VERSION, "config.VERSION and the installer differ"
     with patch.object(config, "VERSION", "1.4.0"):
         for tag, shown in (("v1.4.1", "1.4.1"), ("v1.10.0", "1.10.0"), ("v1.4.0", ""), ("v1.3.9", ""), ("nightly", ""), ("v2.0", "2.0.0")):
             support._latest.update(at=0)
-            with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps({"tag_name": tag}).encode())): assert support.new_version() == shown, tag
+            with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps({"tag_name": tag}).encode())) as ask: assert support.new_version() == shown, tag
+            assert "PaoloPerini244/tsukuyomi" in str(getattr(ask.call_args[0][0], "full_url", ask.call_args[0][0]))  # the notice looks at this repository
         support._latest.update(at=0, tag="")
         with patch("urllib.request.urlopen", side_effect=OSError("offline")) as ask:
             assert support.new_version() == "" and support.new_version() == ""
@@ -25,7 +24,7 @@ def check_diagnostic():
     key, home = "abcdef-not-a-real-key-123", os.path.expanduser("~")
     leaks = ['"access_token": "ya29.aaaabbbbcccc"', '"refresh_token": "1//ddddeeeeffff"', "client_secret=gggghhhhiiii",
              "OPENROUTER_API_KEY=jjjjkkkkllll", "Authorization: Basic bW1tbW5ubm5v", "SecretChannel"]
-    CHANNELS = [{"id": "secret_ch", "name": "SecretChannel", "cwd": ""}, {"id": "tooncapers", "name": "Toon Capers", "cwd": "", "skill": "vs-tooncapers-video"}]
+    CHANNELS = [{"id": "secret_ch", "name": "SecretChannel", "cwd": ""}, {"id": "comic", "name": "Comic", "cwd": "", "skill": "vs-comic-video"}]
     private = [key, "someone@example.com", "sk_live_abcdefghijklmnop", "eyJhbGciOi-secret", home, home.replace("\\", "\\\\")]
     with tempfile.TemporaryDirectory() as logs, patch.object(config, "LOGS", logs), patch.object(config, "CHANNELS", CHANNELS), patch.object(config, "load_keys", return_value={"X_API_KEY": key}), \
          patch.object(pcsetup, "claude_login", return_value=(True, "someone@example.com")):
@@ -36,7 +35,7 @@ def check_diagnostic():
             text = support.diagnostic()
         finally:
             for h in list(support.log.handlers): h.close(); support.log.removeHandler(h)
-    assert "ValueError" in text and config.VERSION in text and "tooncapers" in text
+    assert "ValueError" in text and config.VERSION in text and "comic" not in text
     for p in private + ["ya29", "ddddeeee", "gggghhhh", "jjjjkkkk", "bW1tbW5", "SecretChannel", "secret_ch"]: assert p.lower() not in text.lower(), p
     if len(getpass.getuser()) > 2: assert not re.search(rf"\b{re.escape(getpass.getuser())}\b", text, re.I)
 
@@ -69,13 +68,6 @@ def check_start_folder():
         finally: os.chdir(before)
 
 
-def check_prices():
-    sales = {"prices": {"a": "25", "bundle": "59"}, "pricesBRL": {"a": "64.90", "bundle": "<b>"}, "country": "BR"}
-    assert support.price_labels(sales) == {"a": "R$ 64,90"}  # the store's text never reaches the page unless it is a price
-    assert support.price_labels(sales | {"country": None}) == {"a": "US$ 25", "bundle": "US$ 59"}
-    assert support.price_labels({}) == {}
-
-
 def check_show_window():
     """The window comes to the front without pywebview's on_top, which froze the whole app on a second double click."""
     class Window:
@@ -92,5 +84,5 @@ def check_show_window():
 
 
 if __name__ == "__main__":
-    check_show_window(); check_version(); check_diagnostic(); check_pack_argument(); check_start_folder(); check_prices()
+    check_show_window(); check_version(); check_diagnostic(); check_pack_argument(); check_start_folder()
     print("SUPPORT_OK")

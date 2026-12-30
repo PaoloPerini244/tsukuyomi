@@ -2,7 +2,7 @@
 A channel on Codex or Gemini CLI keeps the same conversation object, with native_chat.py running the program instead.
 """
 import config, episodes, analytics, automation, system, providers, connectors, brandscan, native_chat
-import atexit, glob, json, os, queue, re, shutil, subprocess, tempfile, threading, time
+import atexit, glob, json, os, queue, re, shlex, shutil, subprocess, tempfile, threading, time
 from datetime import datetime
 from urllib.parse import urlsplit
 
@@ -80,10 +80,8 @@ _counts = {}
 
 def episode_conv(ch, slug):
     """The outside conversation that worked most on this episode, by how often it names the episode's folders."""
-    if ch.get("layout") == "generic":
-        d = [os.path.basename(ch["cwd"])] + ([ch["eps"]] if ch.get("eps") else [])
-        needles = ("\\\\".join(d + [slug]).encode(), "/".join(d + [slug]).encode())
-    else: needles = config.my_channels.needles(ch, slug)
+    d = [os.path.basename(ch["cwd"])] + ([ch["eps"]] if ch.get("eps") else [])
+    needles = ("\\\\".join(d + [slug]).encode(), "/".join(d + [slug]).encode())
     best, top = None, 20  # fewer mentions is a passing reference
     for f in glob.glob(os.path.join(PROJECTS, re.sub(r"[^A-Za-z0-9]", "-", config.DESK) + "*", "*.jsonl")):
         if os.path.basename(os.path.dirname(f)) == re.sub(r"[^A-Za-z0-9]", "-", config.ROOT): continue  # the app's own dev chats
@@ -222,32 +220,32 @@ class Claude:
         talk = lambda: config.LANGS.get(config.load_prefs().get("lang"), "pt-BR")
         c = self.ch
         if self.ep == "_analytics":
-            return (f"Você está no Video Studio analisando os números do canal {c['name']} (skill {c['skill']}) para sugerir mudanças. "
+            return (f"Você está no Tsukuyomi analisando os números do canal {c['name']} (skill {c['skill']}) para sugerir mudanças. "
                     f"Fale com o usuário em {talk()}. O YouTube é a plataforma principal. Dados: _analytics\\youtube.md (resumo) e "
                     f"_analytics\\youtube.json (tudo, com descrições e a curva de retenção). Os episódios ficam nas pastas <slug> do canal; em youtube.json, o campo folder dá a pasta de cada vídeo (também de outros canais do app). "
                     f"Uma análise nova vai em _analytics\\ANALISE.json, no formato que a mensagem pede. Não mude a skill nem a engine sem o OK do usuário.")
         if self.ep == "_numbers":
-            return (f"Você está no Video Studio, na aba Analytics do canal {c['name']} (skill {c['skill']}): o usuário olha o painel de números e tira dúvidas aqui. "
+            return (f"Você está no Tsukuyomi, na aba Analytics do canal {c['name']} (skill {c['skill']}): o usuário olha o painel de números e tira dúvidas aqui. "
                     f"Fale com o usuário em {talk()}. Dados: _analytics\\youtube.md (resumo), _analytics\\youtube.json (tudo, com a curva de retenção) e "
                     f"_analytics\\videos\\<id>\\video.json (números de cada vídeo já aberto no app). Responda com os números. A análise completa do canal fica na aba Análises: "
                     f"não grave ANALISE.json aqui. Não mude a skill nem a engine sem o OK do usuário.")
         if m := analytics.AN_CMP.fullmatch(self.ep or ""):
             ids = m[1].split(".")
-            return (f"Você está no Video Studio comparando {len(ids)} vídeos do canal {c['name']} (skill {c['skill']}), numerados pelo app nesta ordem: "
+            return (f"Você está no Tsukuyomi comparando {len(ids)} vídeos do canal {c['name']} (skill {c['skill']}), numerados pelo app nesta ordem: "
                     f"{', '.join(f'{i + 1} = {v}' for i, v in enumerate(ids))} (ids do YouTube). Fale com o usuário em {talk()}. "
                     f"Dados: a entrada de cada vídeo em _analytics\\youtube.json (o campo folder dá a pasta do episódio, com roteiro e timeline) e "
                     f"_analytics\\videos\\<id>\\video.json (views por dia, tráfego, curva de retenção). Explique as diferenças pelos números, pelo roteiro e pelos planos. "
                     f"Uma análise nova vai em _analytics\\cmp\\{m[1]}\\ANALISE.json, no formato que a mensagem pede. Não mude a skill nem a engine sem o OK do usuário.")
         if m := analytics.AN_EP.fullmatch(self.ep or ""):
-            return (f"Você está no Video Studio analisando um vídeo do canal {c['name']} (skill {c['skill']}): o vídeo {m[1]} no YouTube. "
+            return (f"Você está no Tsukuyomi analisando um vídeo do canal {c['name']} (skill {c['skill']}): o vídeo {m[1]} no YouTube. "
                     f"Fale com o usuário em {talk()}. Dados: a entrada do vídeo em _analytics\\youtube.json (e os outros vídeos, para a média do canal) e "
                     f"_analytics\\videos\\{m[1]}\\video.json (views por dia, tráfego, curva de retenção). O campo folder em youtube.json dá a pasta do episódio (roteiro, timeline). "
                     f"Uma análise nova vai em _analytics\\videos\\{m[1]}\\ANALISE.json, no formato que a mensagem pede. Não mude a skill nem a engine sem o OK do usuário.")
         if self.ep == "_style":
-            return (f"Você está no Video Studio criando o estilo do canal novo {c['name']}. Fale com o usuário em {talk()}. "
+            return (f"Você está no Tsukuyomi criando o estilo do canal novo {c['name']}. Fale com o usuário em {talk()}. "
                     f"A skill {c['skill']} ainda não existe: escreva-a só depois que o usuário aprovar _style\\STYLE.md.")
         if c.get("kind") == "brand" and self.ep == "_marca":  # the brand page's own chat: the kit, not a video
-            return (f"Você está no Video Studio, no modo simples, na página da marca {c['name']}. Fale com o usuário em {talk()}, em frases curtas e sem termos técnicos: "
+            return (f"Você está no Tsukuyomi, no modo simples, na página da marca {c['name']}. Fale com o usuário em {talk()}, em frases curtas e sem termos técnicos: "
                     f"ele é dono de um negócio. Aqui ele ajusta a marca: nome, o que a empresa faz, @ do Instagram, WhatsApp, site, jeito de falar, "
                     f"as 3 cores (principal, escura, clara, em #RRGGBB), a letra (uma de: Montserrat, Poppins, Bebas Neue, Playfair Display, Inter) e o logo. "
                     f"Tudo fica em _marca/brand.json; o app relê o arquivo quando você termina. Mude só o que ele pedir e diga em uma frase o que mudou. "
@@ -255,7 +253,7 @@ class Claude:
                     f"Os links e pastas de onde a marca veio estão em _marca/fontes.json: pode ler esses links e os arquivos dessas pastas. "
                     f"Para fazer um vídeo, ele clica em Novo vídeo: cada vídeo tem o próprio chat.")
         if c.get("kind") == "brand":  # simple mode: a business making videos for Instagram, not a YouTube channel
-            return (f"Você está no Video Studio, no modo simples, fazendo vídeos da marca {c['name']} para Instagram (Reels, Stories, feed). "
+            return (f"Você está no Tsukuyomi, no modo simples, fazendo vídeos da marca {c['name']} para Instagram (Reels, Stories, feed). "
                     f"Use a skill brand-video. Fale com o usuário em {talk()}, em frases curtas e sem termos técnicos: ele é dono de um negócio, não editor de vídeo. "
                     f"Kit da marca em _marca/brand.json; cada vídeo é uma pasta com brief.json, media/ e project.json. "
                     f"Você escreve project.json; o app grava as edições do usuário em edits.json: nunca mexa nesse arquivo nem apague nada de media/. "
@@ -266,7 +264,7 @@ class Claude:
                     f"Cite momentos como [t=3.5]: viram links no app."
                     + (f" Vídeo atual: {self.ep}." if self.ep else ""))
         sq = c.get("layout") != "generic" and automation.skills("shorts-quality")  # an app channel's skill carries its own rules: same on every PC
-        p = (f"Você está no Video Studio, no canal {c['name']}. Use a skill {c['skill']}{' e a shorts-quality' if sq else ''}. "
+        p = (f"Você está no Tsukuyomi, no canal {c['name']}. Use a skill {c['skill']}{' e a shorts-quality' if sq else ''}. "
              f"Fale com o usuário em {talk()}. A entrega de um episódio é uma só: a pasta "
              f"entrega\\ do episódio, sem sobrescrever nada. Não copie para {os.path.basename(config.ENTREGAS)}\\ nem para outra pasta. "
              f"Quando o usuário aprovar uma etapa no chat, grave na pasta do episódio, em episode.json, "
@@ -312,7 +310,7 @@ class Claude:
         self.provider, self.fork = providers.get(cid), False
         cmd = [claude_exe(), "-p", "--verbose", "--include-partial-messages",
                "--input-format", "stream-json", "--output-format", "stream-json",
-               "--permission-prompt-tool", "stdio", "--forward-subagent-text",
+               "--permission-mode", "manual", "--permission-prompt-tool", "stdio", "--forward-subagent-text",
                "--model", providers.model(cid) or self.model, "--effort", self.effort, "--append-system-prompt", self._prompt()]
         cmd += (["--mcp-config", mcp] if mcp else []) + extra
         self.base = None if self.session_id else (0, 0, 0)  # a resumed process reports the old conversation's totals too
@@ -385,7 +383,7 @@ class Claude:
         if inp is None: return
         if answers: inp = inp | {"answers": answers}  # AskUserQuestion: {question text: chosen label(s)}
         r = {"behavior": "allow", "updatedInput": inp} if allow else \
-            {"behavior": "deny", "message": "O usuário negou no Video Studio."}
+            {"behavior": "deny", "message": "O usuário negou no Tsukuyomi."}
         self._send({"type": "control_response", "response": {"subtype": "success", "request_id": rid, "response": r}})
         self.emit(ev="perm_done", rid=rid, allow=allow, answers=answers)
 
@@ -442,11 +440,44 @@ class Claude:
         h = host(url)
         return bool(h) and h in {host(l) for l in links}
 
-    RISKY = re.compile(r"\b(rm|rmdir|del|erase|Remove-Item|Clear-Content|shutdown|Stop-Computer|Restart-Computer)\b|git\s+(push|reset|clean)|--force", re.I)
+    # {ep} and {t} of an engine command, as the engine receives them
+    EP_NAME, TIME = re.compile(r"[A-Za-z0-9][\w.-]{0,80}"), re.compile(r"\d{1,5}(\.\d{1,3})?")
+
+    def channel_allows(self, tool, inp):
+        """What a mixed or automatic channel does alone, an allow-list: read the channel and the installed skills, write in
+        the video's own folder and run the channel's engine commands. Anything else waits for the user's OK."""
+        if tool in ("TodoWrite", "Skill"): return True
+        if tool in self.BRAND_READ: return self.brand_reads(tool, inp)
+        if tool in self.BRAND_WRITE: return self.video_file(str(inp.get("file_path") or ""))
+        return tool == "Bash" and not inp.get("dangerouslyDisableSandbox") and self.engine_command(str(inp.get("command") or ""))
+
+    def own_video(self, slug):
+        """This conversation's video; a conversation that has not made its folder yet may start any."""
+        return bool(self.EP_NAME.fullmatch(slug)) and (self.ep is None or slug == self.ep)
+
+    def video_file(self, p):
+        """A file inside <channel>/<video>/. Never the channel's engine and settings, nor hidden or _private folders."""
+        if not os.path.isabs(p) or self.network_path(p) or self.agent_file(p): return False
+        root, real = os.path.realpath(self.ch["cwd"]), os.path.realpath(p)
+        if not real.startswith(root + os.sep) or self.agent_file(real): return False
+        slug, *rest = os.path.relpath(real, root).split(os.sep)
+        return bool(rest) and self.own_video(slug) and not any(part.startswith(("_", ".")) for part in rest)
+
+    def engine_command(self, command):
+        """Exactly one of the commands in engine.json, with a video of this conversation; no shell syntax at all."""
+        import channels
+        if re.search(r"[^\w ./:=,@+\-\"']", command): return False
+        try: args = shlex.split(command)
+        except ValueError: return False
+        for tpl in channels.commands(self.ch).values():
+            want = shlex.split(tpl)
+            if len(want) == len(args) and all(self.own_video(a) if w == "{ep}" else bool(self.TIME.fullmatch(a)) if w == "{t}" else a == w
+                                              for w, a in zip(want, args)): return True
+        return False
 
     def _auto_perm(self, rid, tool, inp):
-        """Mixed and auto channels answer Claude's permission asks themselves, except deletes, pushes and shutdowns: those
-        still wait for the user, and the phone is told. Auto also sends questions back to Claude. True = answered."""
+        """Mixed and auto channels answer by themselves only what channel_allows lists; the rest waits for the user.
+        Auto also sends questions back to Claude. True = answered."""
         if self.ch.get("kind") == "brand":
             if not self.brand_allows(tool, inp): return False
             self.answer(rid, True)
@@ -461,13 +492,10 @@ class Claude:
                                                  "Automatic mode: nobody answers questions. Decide yourself by the skill and carry on.",
                                                  "Modo automático: nadie responde preguntas. Decide tú por la skill y sigue.")}}})
             return True
-        writes_agent_file = tool in self.BRAND_WRITE and self.agent_file(inp.get("file_path"))
-        if not writes_agent_file and not connectors.ALWAYS_ASK.match(tool or "") and not self.RISKY.search(json.dumps(inp, ensure_ascii=False)):
+        if self.channel_allows(tool, inp):
             self.answer(rid, True)
             self.emit(ev="text", agent=None, text=config.L("Permitido pelo modo automático: ", "Allowed by automatic mode: ", "Permitido por el modo automático: ") + summarize(tool, inp))
             return True
-        if config.REMOTE and config.REMOTE.get("ntfy"):
-            config.ntfy(config.REMOTE["ntfy"], config.L(f"{self.ch['name']} espera você: ", f"{self.ch['name']} waits for you: ", f"{self.ch['name']} te espera: ") + summarize(tool, inp)[:200], "default")
         return False
 
     def interrupt(self): self.native.interrupt() if self.native else self._control({"subtype": "interrupt"})

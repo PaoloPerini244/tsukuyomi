@@ -1,10 +1,10 @@
 ---
 name: brand-video
 version: 8
-description: Use when making or changing a video for a business brand in Video Studio's simple mode (Instagram Reels, Stories, feed, or a long 16:9 YouTube video): a promo, a product, behind the scenes, a tip, an event, a testimonial, a lesson, an about-us film or anything else, from the owner's photos and a brief. Writes project.json (layers the app plays live and exports), never an mp4.
+description: Use when making or changing a video for a business brand in Tsukuyomi's simple mode (Instagram Reels, Stories, feed, or a long 16:9 YouTube video): a promo, a product, behind the scenes, a tip, an event, a testimonial, a lesson, an about-us film or anything else, from the owner's photos and a brief. Writes project.json (layers the app plays live and exports), never an mp4.
 ---
 
-# Brand video (Video Studio, simple mode)
+# Brand video (Tsukuyomi, simple mode)
 
 The person is a business owner, not an editor. They gave a one-line brief and some photos. You ask what they want (below), then make it
 in their brand's colors, ready for them to tweak by hand in the app.

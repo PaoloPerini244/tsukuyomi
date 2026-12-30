@@ -1,33 +1,20 @@
-# Security policy
+# Seguridad
 
-## Supported versions
+## Avisar de un problema
 
-Only the latest [release](https://github.com/GabrielVigioli/video-studio/releases) gets security fixes.
+No abras un issue público. En la pestaña **Security** del repositorio, elegí **Report a vulnerability**: el aviso le llega solo al dueño. Contá qué es, qué podría hacer alguien con eso y los pasos para repetirlo. Se corrige siempre sobre la última versión de `main`.
 
-## Report a vulnerability
+## Cómo se cuida la app
 
-Do not open a public issue for a security problem.
+- **Solo tu computadora.** El servidor escucha en `127.0.0.1` y rechaza los pedidos que vienen de otra página web.
+- **Claude pregunta.** El modo de fábrica es Revisión: cada permiso espera tu OK. En los modos Mixto y Automático contesta sola una lista corta: leer el canal y las skills, escribir en la carpeta del video y correr los comandos exactos de su motor (`engine.json`). Todo lo demás te lo pregunta.
+- **Sin cobros aparte.** La app no usa `ANTHROPIC_API_KEY`, aunque esté en tu sistema: trabaja con tu suscripción de Claude Code.
+- **Lo tuyo no se sube.** Claves, canales, videos y registros quedan en la carpeta de la app y fuera de git. El CI frena claves, videos, audios y recursos de Roblox.
 
-Report it in private: open the repository's **Security** tab and click **Report a vulnerability**. Only the maintainer sees the report.
+## Qué entra
 
-Please include:
+El servidor local y sus rutas, los permisos de Claude, cómo se guardan las claves y los permisos de YouTube, la importación de motores y el motor de ejemplo.
 
-- what the problem is and what an attacker could do with it
-- the steps to repeat it
-- the Video Studio version and your Windows version
+## Qué no entra
 
-You can expect a first answer within 7 days. When a fix is released, the release notes credit you, unless you ask to stay anonymous.
-
-## What is in scope
-
-- The local server (`127.0.0.1:8765`) and its HTTP routes.
-- Phone access: the token in `remote.json` and the check that only Tailscale addresses are answered.
-- How the app stores and uses the YouTube tokens in `youtube.json`.
-- The installer and the scripts it runs.
-- The example engine.
-
-## What is out of scope
-
-- Problems in Claude Code, Python, ffmpeg, yt-dlp or other programs the app uses: report those to their own projects.
-- Engines and skills that you or someone else added to the app.
-- An attacker who already controls your Windows account.
+Fallas de Claude Code, Python, ffmpeg o yt-dlp (van a sus proyectos), motores y skills que sumaste vos, y alguien que ya controla tu usuario.
