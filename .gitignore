@@ -42,3 +42,6 @@ node_modules/
 *.mp4
 *.mov
 *.webm
+
+# recursos propios que no se pueden publicar
+/assets-local/
